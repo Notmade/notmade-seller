@@ -34,8 +34,8 @@ const spaceMono = Space_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Sell on NOTMADE | Seller portal",
-  description: "Open a NOTMADE seller account and manage your orders, stock and payouts in one panel.",
+  title: "Sell on NOTMADE | Seller Portal — Curated Marketplace for Fashion, Tech & Beyond",
+  description: "NOTMADE — a curated marketplace for fashion, tech and beyond. Open a seller account and manage your orders, stock and payouts in one panel.",
   robots: { index: true, follow: true },
   openGraph: { siteName: "NOTMADE Seller", url: SITE_URL },
   icons: {
