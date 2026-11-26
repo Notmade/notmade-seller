@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { api, fmtDate, fmtDateTime, type Order, type Product } from "../lib/seller-api";
 import { ordersIn, revenueWindows, stockRows, stockState } from "../lib/insights";
-import { formatMoney } from "../lib/currency";
+import { formatMoney, formatMoneyIn } from "../lib/currency";
 import { lowStockThreshold } from "../lib/low-stock";
 import { productStatus } from "../lib/product-status";
 import { useDashboardSeller, useLive, useSellerCurrency } from "./seller-context";
@@ -128,6 +128,12 @@ export default function DashboardPage() {
             <Stat label="Revenue, 7 days" value={fmt(revenue.week.revenue)} sub={`${revenue.week.orders} orders`} href="/dashboard/analytics" />
             <Stat label="Revenue, 30 days" value={fmt(revenue.month.revenue)} sub={`${revenue.month.orders} orders`} href="/dashboard/analytics" />
             <Stat label="Low stock" value={String(low.length)} sub={`${threshold} or fewer left`} tone={low.length ? "red" : undefined} href="/dashboard/inventory?filter=low" />
+            <Stat
+              label="Next settlement"
+              value={d.next_settlement ? formatMoneyIn(d.next_settlement.amount, currency) : `Within ${d.settlement_days} days`}
+              sub={d.next_settlement ? fmtDate(d.next_settlement.date) : "of each delivery"}
+              href="/dashboard/payouts"
+            />
           </div>
 
           <div className="sp-dash-grid">
