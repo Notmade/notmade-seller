@@ -24,6 +24,9 @@ const indiaHtml = () => renderToStaticMarkup(<IndiaLanding />);
 const text = (html: string) => html.replace(/&#x27;/g, "'");
 /** The page without the neutral switcher, which is the only place the other country may appear. */
 const withoutSwitcher = (html: string) => html.replace(/<nav class="n-switch"[\s\S]*?<\/nav>/g, "");
+/** The India page's dropshipper section: it deliberately names the UAE and its own 27% rate,
+ *  so the "no other country" and "only configured rates" purity checks exclude it on purpose. */
+const withoutDropship = (html: string) => html.replace(/<section[^>]*id="dropship"[\s\S]*?<\/section>/g, "");
 
 describe("landing selection by country", () => {
   it("prefers ?market=, then the cookie, then India", () => {
@@ -94,14 +97,14 @@ describe("India page", () => {
     expect(page).toContain('<p class="n-foot-copy">House of Notmade Studio Private Limited, CIN U62099UW2026PTC256850</p>');
   });
 
-  it("names nothing from the other country outside the switcher", () => {
-    expect(withoutSwitcher(page)).not.toMatch(/\bUAE\b|\bAED\b|\bVAT\b|\bTRN\b|Dubai|Emirat|dirham|Tabby|Tamara|FZE|Ajman/i);
+  it("names nothing from the other country outside the switcher, except the dropship section", () => {
+    expect(withoutDropship(withoutSwitcher(page))).not.toMatch(/\bUAE\b|\bAED\b|\bVAT\b|\bTRN\b|Dubai|Emirat|dirham|Tabby|Tamara|FZE|Ajman/i);
     expect(JSON.stringify(india)).not.toMatch(/\bUAE\b|\bAED\b|Tabby|FZE/);
   });
 
-  it("only quotes the configured rates", () => {
-    expect(new Set(withoutSwitcher(page).match(/\d+%/g))).toEqual(new Set(["15%", "17%"]));
-    expect(page).not.toMatch(/seller ships|rate card|electronics|\bflat\b/i);
+  it("only quotes the configured rates outside the dropship section", () => {
+    expect(new Set(withoutDropship(withoutSwitcher(page)).match(/\d+%/g))).toEqual(new Set(["15%", "17%"]));
+    expect(withoutDropship(page)).not.toMatch(/seller ships|rate card|electronics|\bflat\b/i);
   });
 
   it("has four registration steps and the register button", () => {

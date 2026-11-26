@@ -51,6 +51,27 @@ export const AGREEMENT = {
   body: `Your seller agreement is executed with ${LEGAL_ENTITY}. You read it in the panel and sign it with a code sent to your email.`,
 };
 
+/** Dropshipping: a seller anywhere stocks, markets and ships; NOTMADE runs the UAE storefront,
+ *  selling and compliance, under its own program and its own agreement - not a flag on this one. */
+export const DROPSHIP_COMMISSION_PCT = 27;
+
+export const DROPSHIP = {
+  eyebrow: "New",
+  title: "Sell across the UAE, too.",
+  sub: "Stay based anywhere. Reach shoppers in the UAE without opening a UAE entity.",
+  items: [
+    { title: "You keep doing what you do", desc: "Hold your own stock, run your own marketing, and ship the order yourself." },
+    { title: "We run the UAE side", desc: "NOTMADE lists, sells and collects payment in AED, and handles UAE compliance for the sale." },
+    { title: `${DROPSHIP_COMMISSION_PCT}% commission`, desc: "One flat rate on every confirmed, delivered UAE order. No UAE trade licence needed to start." },
+    { title: "More than one storefront", desc: "Beyond uae.notmade.in, eligible products can also be listed on Amazon UAE and Noon UAE." },
+  ] satisfies Item[],
+  whatsapp: [
+    { country: "UAE", number: "971557590282", display: "+971 55 759 0282" },
+    { country: "India", number: "919354852701", display: "+91 93548 52701" },
+  ],
+  message: "Hi, I want to become a NOTMADE UAE dropshipper. Please share more details.",
+};
+
 const india: PageContent = {
   code: "in",
   label: "India",

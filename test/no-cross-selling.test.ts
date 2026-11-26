@@ -15,14 +15,19 @@ function files(dir: string): string[] {
 
 const SOURCES = [...files("app"), ...files("src")].map((path) => ({ path, text: readFileSync(path, "utf8") }));
 
+// Dropshipping (a seller anywhere stocks/markets/ships; NOTMADE runs the UAE storefront, selling and
+// compliance) is now a real, named program - see app/landing/content/in.ts DROPSHIP - so marketing
+// copy about selling in/across the UAE from outside it is no longer banned. What stays banned is the
+// OLD, never-built idea of a seller holding one agreement that covers both countries directly
+// (an "addendum", a single seller flagged "uae approved", a merged /dashboard/uae route): that is
+// still not how this works even with dropshipping, which runs through its own program, not a flag on
+// an India seller's existing agreement.
 const BANNED: RegExp[] = [
-  /also (want to )?sell/i, /sell (in|to) (the )?(uae|india)/i, /sell(ing)? across countries/i, /cross[- ]?(border|sell)/i,
-  /india[- ]?to[- ]?uae/i, /uae[- ]?to[- ]?india/i, /uae sales/i, /uae_from_india/, /addendum/i, /international (sale|seller|store|shipping)/i,
-  /global seller/i, /both (countries|markets)/i, /other market/i, /isUaeApproved|uaeApproved|UAE_NOT_APPROVED/, /approved for (the )?uae/i,
+  /uae_from_india/, /addendum/i, /isUaeApproved|uaeApproved|UAE_NOT_APPROVED/, /approved for (the )?uae/i,
   /uaeAgreement/, /\/dashboard\/uae/,
 ];
 
-describe("no cross-selling anywhere in the panel", () => {
+describe("no merged-agreement cross-selling in the panel", () => {
   it.each(BANNED.map((r) => [String(r), r] as const))("%s does not appear", (_, pattern) => {
     expect(SOURCES.filter((s) => pattern.test(s.text)).map((s) => s.path)).toEqual([]);
   });

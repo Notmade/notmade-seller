@@ -1,4 +1,4 @@
-import india, { AGREEMENT, CATEGORIES, SUPPORT } from "@/app/landing/content/in";
+import india, { AGREEMENT, CATEGORIES, DROPSHIP, SUPPORT } from "@/app/landing/content/in";
 import { faqLd, organizationLd, webPageLd } from "@/app/lib/seo";
 import { INR } from "@/app/lib/currency";
 import { LEGAL_ENTITY_INDIA, MAIN_SITE_URL } from "@/app/lib/seller-config";
@@ -9,6 +9,7 @@ import { Cards, FaqSection, FinalCta, Heading, Hero, Page, Points, RateTiles, St
 const SECTIONS = [
   { id: "commission", label: "Commission" },
   { id: "categories", label: "Categories" },
+  { id: "dropship", label: "Dropship" },
   { id: "how", label: "How to register" },
   { id: "faq", label: "FAQ" },
 ];
@@ -43,6 +44,22 @@ export default function IndiaLanding({ rates = india.rates }: { rates?: RateRow[
           <Heading id="categories-h" eyebrow="What you can sell" title="Many categories, one store." sub="From your first collection to your full range." />
           <ul className="n-chips nr">{CATEGORIES.map((c) => <li key={c}>{c}</li>)}</ul>
           <Cards items={SUPPORT} />
+        </div>
+      </section>
+
+      <section className="n-sec n-sec-dark" id="dropship" aria-labelledby="dropship-h">
+        <div className="n-wrap">
+          <Heading id="dropship-h" eyebrow={DROPSHIP.eyebrow} title={DROPSHIP.title} sub={DROPSHIP.sub} />
+          <Cards items={DROPSHIP.items} />
+          <div className="n-cta nr" style={{ flexWrap: "wrap" }}>
+            {DROPSHIP.whatsapp.map((w) => (
+              <a key={w.country} className="n-btn n-btn-red"
+                href={`https://wa.me/${w.number}?text=${encodeURIComponent(DROPSHIP.message)}`}
+                target="_blank" rel="noopener noreferrer">
+                WhatsApp us ({w.country}) {w.display}
+              </a>
+            ))}
+          </div>
         </div>
       </section>
 

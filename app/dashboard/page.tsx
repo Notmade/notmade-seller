@@ -8,6 +8,7 @@ import { formatMoney, formatMoneyIn } from "../lib/currency";
 import { lowStockThreshold } from "../lib/low-stock";
 import { productStatus } from "../lib/product-status";
 import { useDashboardSeller, useLive, useSellerCurrency } from "./seller-context";
+import { DROPSHIP, DROPSHIP_COMMISSION_PCT } from "../landing/content/in";
 import { Alert, Badge, Card, EmptyState, PageHeader, PageSkeleton, RED } from "../components/portal-ui";
 import { PayoutBlockedNotice } from "../components/BankDetails";
 
@@ -91,6 +92,19 @@ export default function DashboardPage() {
       )}
 
       {payoutBlocked && <div style={{ marginBottom: 16 }}><PayoutBlockedNotice country={country} /></div>}
+
+      {country !== "AE" && (
+        <div style={{ marginBottom: 16 }}>
+          <Alert kind="info">
+            <strong>{DROPSHIP.title}</strong> Keep your stock, marketing and shipping; NOTMADE runs the UAE storefront,
+            selling and compliance, at {DROPSHIP_COMMISSION_PCT}% commission.{" "}
+            <a href={`https://wa.me/${DROPSHIP.whatsapp[0].number}?text=${encodeURIComponent(DROPSHIP.message)}`}
+              target="_blank" rel="noopener noreferrer" style={{ color: "inherit", fontWeight: 700 }}>
+              WhatsApp us to get started →
+            </a>
+          </Alert>
+        </div>
+      )}
 
       {inReview > 0 && (
         <div style={{ marginBottom: 16 }}>
