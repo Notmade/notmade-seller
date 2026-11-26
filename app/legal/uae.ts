@@ -49,7 +49,7 @@ export const UAE_TERMS: LegalDoc = {
     {
       heading: "SETTLEMENT", source: "Clause 5",
       paras: [
-        "Settlement is made within seven (7) days of confirmed delivery and of the close of the return window, whichever is later, in AED by bank transfer to the IBAN registered with us.",
+        "Settlement is made within fourteen (14) days of confirmed delivery and of the close of the return window, whichever is later, in AED by bank transfer to the IBAN registered with us.",
         "The Settlement Amount is the AED Selling Price less: the commission; VAT on the commission as applicable; and adjustments for returns, cancellations, refunds or chargebacks confirmed during the settlement period.",
         "NOTMADE provides a settlement statement showing the AED Selling Price, the commission rate and amount, and the amount remitted.",
       ],

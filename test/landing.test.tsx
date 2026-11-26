@@ -85,7 +85,7 @@ describe("India page", () => {
 
   it("states the commission and terms word for word", () => {
     for (const line of ["Handmade products", "15%", "Fashion and all other categories", "17%", "Shipping is taken care of by NOTMADE.",
-      "Settlement within 7 days.", "GST on commission and TDS apply as per law."]) expect(page).toContain(line);
+      "Settlement within 14 days.", "GST on commission and TDS apply as per law."]) expect(page).toContain(line);
     expect(COMMISSION_STATEMENT_INDIA).toBe("Handmade products 15%. Fashion and all other categories 17%. GST on commission and TDS apply as per law.");
     expect(india.faq.find((f) => f.q === "What does it cost?")?.a).toContain("GST on commission and TDS apply as per law.");
   });
@@ -122,7 +122,7 @@ describe("UAE page", () => {
   const page = text(uaeHtml());
 
   it("states the commission and terms word for word", () => {
-    for (const line of ["Mobile phones and laptops", "12%", "Handmade products", "14%", "Apparel and all other categories", "17%", "Settlement within 7 days."]) expect(page).toContain(line);
+    for (const line of ["Mobile phones and laptops", "12%", "Handmade products", "14%", "Apparel and all other categories", "17%", "Settlement within 14 days."]) expect(page).toContain(line);
   });
 
   it("has the legal footer word for word", () => {

@@ -8,7 +8,7 @@ export const STORE_URL = "https://uae.notmade.in";
 export const SUPPORT_EMAIL = "care@notmade.in";
 const host = STORE_URL.replace(/^https?:\/\//, "");
 
-export const SETTLEMENT_DAYS = 7;
+export const SETTLEMENT_DAYS = 14;
 
 export const LEGAL_ENTITY = "HOUSE OF NOTMADE STUDIO FZE LLC";
 

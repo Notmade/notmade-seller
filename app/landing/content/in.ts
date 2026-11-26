@@ -6,7 +6,7 @@ import type { Entity, Item, PageContent, RateRow } from "./types";
 export const STORE_URL = "https://notmade.in";
 const host = STORE_URL.replace(/^https?:\/\//, "");
 
-export const SETTLEMENT_DAYS = 7;
+export const SETTLEMENT_DAYS = 14;
 export const RETURN_WINDOW_DAYS = 7;
 /** Minimum products needed to go live (seller terms). */
 export const MIN_PRODUCTS = 10;
