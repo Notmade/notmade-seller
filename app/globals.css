@@ -5,14 +5,14 @@
 :root {
   --bg:       #0B0B0C;
   --card:     #111113;
-  --red:      #FF3B30;
+  --red:      #D7263D;
   --dirty:    #E8E4DC;
-  --accent:   #C8F542;
+  --accent:   #F2C0C6;
   --muted:    rgba(232,228,220,0.55);
   --border:   rgba(255,255,255,0.07);
 
   /* legacy (used by dashboard) */
-  --red-dk:   #AA0000;
+  --red-dk:   #A81F30;
   --text:     #111111;
   --subtle:   #888888;
   --grey:     #F7F7F7;
@@ -74,7 +74,7 @@ body {
   box-shadow: 0 4px 20px rgba(204,0,0,0.3);
 }
 .btn-primary:hover {
-  background: #aa0000;
+  background: #A81F30;
   transform: translateY(-2px);
   box-shadow: 0 8px 28px rgba(204,0,0,0.4);
 }
@@ -82,7 +82,7 @@ body {
 
 /* ── Accent button (lime) ── */
 .btn-accent {
-  background: #C8F542;
+  background: #F2C0C6;
   color: #0B0B0C;
   display: inline-block;
   text-align: center;
@@ -228,7 +228,7 @@ body {
   text-decoration: none;
   transition: color 0.15s ease;
 }
-.footer-link:hover { color: #FF3B30; }
+.footer-link:hover { color: #D7263D; }
 
 /* ── Footer pill links (legal) ── */
 .footer-pill {
@@ -243,8 +243,8 @@ body {
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 .footer-pill:hover {
-  border-color: #C8F542;
-  color: #C8F542;
+  border-color: #F2C0C6;
+  color: #F2C0C6;
 }
 
 /* ── Legacy footer links (dashboard pages) ── */
@@ -320,7 +320,7 @@ body {
 }
 .apply-phone-input::placeholder { color: #666666; }
 
-.apply-submit:hover:not(:disabled) { background: #aa0000 !important; }
+.apply-submit:hover:not(:disabled) { background: #A81F30 !important; }
 
 /* Responsive stacked grid for ApplyForm */
 @media (max-width: 600px) {
@@ -348,15 +348,15 @@ body {
 /* ── Outlined button ── */
 .btn-outlined {
   background: transparent;
-  color: #FF3B30;
-  border: 1.5px solid #FF3B30;
+  color: #D7263D;
+  border: 1.5px solid #D7263D;
   display: inline-block;
   text-align: center;
   font-family: var(--font-bebas), "Bebas Neue", cursive;
   letter-spacing: 0.06em;
   transition: background 0.18s ease, color 0.18s ease;
 }
-.btn-outlined:hover { background: #FF3B30; color: #FFFFFF; }
+.btn-outlined:hover { background: #D7263D; color: #FFFFFF; }
 
 /* ── Hero layout ── */
 .hero-grid {
@@ -430,7 +430,7 @@ body {
   display: inline-block;
   transition: background 0.15s;
 }
-.hero-cta-primary:hover { background: #aa0000; }
+.hero-cta-primary:hover { background: #A81F30; }
 
 .hero-cta-secondary {
   background: transparent;
@@ -461,7 +461,7 @@ body {
   --s-mute: #5C5C5C;
   --s-line: #E6E6E6;
   --s-soft: #F6F6F6;
-  --s-red: #FF3B30;
+  --s-red: #D7263D;
   background: #FFFFFF;
   color: var(--s-ink);
   font-family: var(--font-inter), Inter, system-ui, sans-serif;
@@ -791,7 +791,7 @@ a.sp-row:hover { background: #FAFAFA; }
 .sp-bar { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; background: none; border: 0; padding: 0; cursor: default; }
 .sp-bar i { display: block; width: 100%; min-height: 2px; background: #CC0000; border-radius: 4px 4px 0 0; }
 .sp-bar.zero i { background: #E5E5E5; }
-.sp-bar:hover i, .sp-bar:focus-visible i { background: #AA0000; }
+.sp-bar:hover i, .sp-bar:focus-visible i { background: #A81F30; }
 .sp-bar:focus-visible { outline: 2px solid #111; outline-offset: 1px; border-radius: 4px; }
 .sp-bar-tip { display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 5; padding: 6px 9px; border-radius: 8px; background: #111; color: #FFF; font-size: 12px; font-weight: 600; white-space: nowrap; text-align: left; }
 .sp-bar:first-child .sp-bar-tip, .sp-bar:nth-child(2) .sp-bar-tip { left: 0; transform: none; }

@@ -12,12 +12,12 @@ const config: Config = {
         brand: {
           bg:      "#0B0B0C",
           card:    "#111113",
-          red:     "#FF3B30",
-          accent:  "#C8F542",
+          red:     "#D7263D",
+          accent:  "#F2C0C6",
           dirty:   "#E8E4DC",
           /* legacy */
           black:    "#080808",
-          "red-dk": "#AA0000",
+          "red-dk": "#A81F30",
         },
       },
       fontFamily: {

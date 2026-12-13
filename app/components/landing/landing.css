@@ -23,7 +23,7 @@
 .n-btn:active { transform: scale(.98); }
 .n-btn-sm { min-height: 44px; padding: 0 16px; font-size: 14px; }
 .n-btn-red { background: var(--red); color: #fff !important; }
-.n-btn-red:hover { background: #AA0000; }
+.n-btn-red:hover { background: #A81F30; }
 .n-btn-red:disabled { opacity: .6; cursor: progress; }
 .n-btn-line { border-color: var(--ink); background: transparent; }
 .n-btn-line:hover { background: var(--ink); color: #fff !important; }
@@ -96,7 +96,7 @@
 .n-hero { padding: 40px 0 36px; background: var(--ink); color: #fff; }
 .n-hero .n-lead { color: rgba(255,255,255,.72); }
 .n-hero .n-kicker { color: #FF6B5E; }
-.n-hero .n-h1 .red { color: #FF3B30; }
+.n-hero .n-h1 .red { color: #D7263D; }
 .n-cta { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
 .n-cta .n-btn { width: 100%; }
 @media (min-width: 560px) {
