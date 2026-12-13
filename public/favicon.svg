@@ -2,8 +2,8 @@
   <defs>
     <style>
       @keyframes pulse {
-        0%, 100% { fill: #CC0000; }
-        50% { fill: #9E0000; }
+        0%, 100% { fill: #D7263D; }
+        50% { fill: #A81F30; }
       }
       @keyframes textPulse {
         0%, 100% { opacity: 1; }
@@ -13,7 +13,7 @@
       .nm { animation: textPulse 2.5s ease-in-out infinite; }
     </style>
   </defs>
-  <rect class="bg" width="64" height="64" rx="10" fill="#CC0000"/>
+  <rect class="bg" width="64" height="64" rx="10" fill="#D7263D"/>
   <text
     class="nm"
     x="32" y="44"
