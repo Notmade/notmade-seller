@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
-  api, ApiError, setToken, DOC_LABELS, fmtDate,
+  api, ApiError, setToken, takePendingShopifyShop, DOC_LABELS, fmtDate,
   type DocType, type OnboardingState, type Seller, type SellerCountry,
 } from "../lib/seller-api";
 import { useSeller } from "../lib/useSeller";
@@ -281,6 +281,12 @@ function DetailsStep({ seller, onSaved, readOnly = false, market, onMarket }: {
           gstin: gst ? f.gstin.toUpperCase() : "", pan_number: f.pan_number.toUpperCase(),
         };
         if (!gst) body.aadhaar_number = f.aadhaar_number;
+      }
+      // Only on first signup (no seller row yet) — links this account to the Shopify connection
+      // they came from, if any. Read once and cleared, so a later edit of these details never resends it.
+      if (!seller) {
+        const shop = takePendingShopifyShop();
+        if (shop) body.shop = shop;
       }
       const res = await api.signup(body);
       if (res.token) setToken(res.token);

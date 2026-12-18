@@ -10,6 +10,7 @@ export type { Currency, Money } from "./currency";
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 
 const TOKEN_KEY = "nm_seller_token";
+const SHOPIFY_SHOP_KEY = "nm_pending_shopify_shop";
 // Presence-only cookie so middleware can gate routes; the JWT itself never goes in a cookie.
 const COOKIE = "nm_seller";
 const COUNTRY_COOKIE = "nm_seller_country";
@@ -30,6 +31,22 @@ export function clearSession(): void {
   try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(SELL_CATEGORIES_KEY); } catch { /* storage blocked */ }
   document.cookie = `${COOKIE}=; path=/; max-age=0; samesite=lax`;
   document.cookie = `${COUNTRY_COOKIE}=; path=/; max-age=0; samesite=lax`;
+}
+
+// ─── Shopify signup hand-off ────────────────────────────────────────────────
+// A merchant arriving from the Shopify welcome page carries ?shop= on /login, but the OTP step
+// redirects to /onboarding with no query string — so /login stashes it here, /onboarding's
+// signup submit reads it (sending it as body.shop, which links the Shopify connection to the
+// new seller account server-side) and clears it once used, so it's never replayed.
+export function rememberPendingShopifyShop(shop: string): void {
+  try { sessionStorage.setItem(SHOPIFY_SHOP_KEY, shop); } catch { /* storage blocked */ }
+}
+export function takePendingShopifyShop(): string | null {
+  try {
+    const v = sessionStorage.getItem(SHOPIFY_SHOP_KEY);
+    if (v) sessionStorage.removeItem(SHOPIFY_SHOP_KEY);
+    return v;
+  } catch { return null; }
 }
 
 /** Tells server-rendered legal pages which country's text to show. Display hint only. */
@@ -223,6 +240,26 @@ export interface Category {
   fulfilment_mode_applies?: boolean;
   /** Rate-card sellers: the rate-card group this category pays. */
   commission_group?: string;
+}
+
+// ─── Shopify one-click import (GET /seller/shopify/staged, POST /seller/shopify/import/:id) ─────────
+
+export interface ShopifyStagedProduct {
+  id: string;
+  title: string;
+  description: string | null;
+  category_guess: string | null;
+  images: string[];
+  /** Shopify's own lowest variant price — pre-filled and editable on import. Null if Shopify sent no price. */
+  suggested_price: number | null;
+  total_stock: number;
+  variant_count: number;
+}
+
+export interface ShopifyStagedResponse {
+  connected: boolean;
+  shop_domain?: string;
+  products: ShopifyStagedProduct[];
 }
 
 // ─── Bulk upload (GET /seller/bulk/template and friends). One file is one category. ─────────────────
@@ -628,6 +665,10 @@ export const api = {
       "/seller/agreement/sign", body),
 
   categories: () => request<{ categories: Category[] }>("/seller/categories"),
+  shopifyStaged: () => request<ShopifyStagedResponse>("/seller/shopify/staged"),
+  /** price omitted uses Shopify's own price (suggested_price); send it to price your own way instead. */
+  shopifyImport: (id: string, body: { category_id: string; price?: number }) =>
+    post<{ product: Product }>(`/seller/shopify/import/${id}`, body),
   bulkCategories: () => request<{ categories: BulkCategory[] }>("/seller/bulk/categories"),
   bulkTemplate: (categoryId: string) => request<BulkTemplate>(`/seller/bulk/template?category_id=${encodeURIComponent(categoryId)}`),
   bulkValidate: (categoryId: string, rows: BulkRowInput[]) => post<BulkValidation>("/seller/bulk/validate", { category_id: categoryId, rows }),

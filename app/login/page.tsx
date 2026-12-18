@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { api, ApiError, clearSession, setToken } from "../lib/seller-api";
+import { api, ApiError, clearSession, rememberPendingShopifyShop, setToken } from "../lib/seller-api";
 import { CONTACT_EMAIL, LEGAL_ENTITY_INDIA, LEGAL_ENTITY_UAE, UAE_SUPPORT_EMAIL } from "../lib/seller-config";
 import { formatMoney } from "../lib/currency";
 import { Flag, MarketSwitcher, useMarket, useSignupOpen } from "../components/market";
@@ -80,7 +80,7 @@ function Login() {
   const [countryPicked, setCountryPicked] = useState(!applying || !!params.get("market"));
   const [step, setStep] = useState<Step>("email");
   const [purpose, setPurpose] = useState<Purpose>(applying ? "signup" : "login");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => params.get("email") || "");
   const [code, setCode] = useState("");
   const [sending, setSending] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -90,6 +90,12 @@ function Login() {
 
   // Reaching /login means any stale session cookie is no longer wanted
   useEffect(() => { clearSession(); }, []);
+  // Arriving from the Shopify welcome page: stash ?shop= so it survives the redirect to
+  // /onboarding after OTP (that page has no query string of its own).
+  useEffect(() => {
+    const shop = params.get("shop");
+    if (shop) rememberPendingShopifyShop(shop);
+  }, [params]);
   useEffect(() => {
     if (cooldown <= 0) return;
     const t = setTimeout(() => setCooldown(c => c - 1), 1000);
