@@ -37,7 +37,11 @@ describe("no merged-agreement cross-selling in the panel", () => {
     expect(users).toEqual(["app/lib/currency.ts"]);
   });
 
-  it("has no password fields or routes", () => {
-    expect(SOURCES.filter((s) => /type="password"|sellers\/approve/.test(s.text)).map((s) => s.path)).toEqual([]);
+  it("has no password fields or routes, other than the Shopify-reviewer login", () => {
+    // app/review-login is a single, fixed, non-real test account so Shopify's App Store reviewer
+    // can sign in (their policy forbids OTP/2FA/SSO) — not a real seller password feature.
+    const REVIEWER_LOGIN = /^app\/review-login\//;
+    const hits = SOURCES.filter((s) => !REVIEWER_LOGIN.test(s.path) && /type="password"|sellers\/approve/.test(s.text)).map((s) => s.path);
+    expect(hits).toEqual([]);
   });
 });

@@ -647,6 +647,9 @@ export const api = {
     post<{ success: true; message: string; expires_in_seconds: number }>("/seller-auth/send-otp", { email, purpose }),
   verifyOtp: (email: string, code: string, purpose: "login" | "signup") =>
     post<VerifyOtpResponse>("/seller-auth/verify-otp", { email, code, purpose }),
+  // Password login for the fixed Shopify-reviewer test account only (see /review-login).
+  testLogin: (password: string) =>
+    post<{ token: string; seller_id: string; onboarding_status: string }>("/seller-auth/test-login", { password }),
 
   me: async () => {
     const r = await request<{ seller: Seller; uae?: UaeStatus; agreement?: AgreementStatus; commission?: SellerCommission; rate_card?: RateCard | null }>("/seller/me");
