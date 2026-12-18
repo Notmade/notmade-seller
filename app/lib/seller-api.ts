@@ -37,9 +37,16 @@ export function clearSession(): void {
 // A merchant arriving from the Shopify welcome page carries ?shop= on /login, but the OTP step
 // redirects to /onboarding with no query string — so /login stashes it here, /onboarding's
 // signup submit reads it (sending it as body.shop, which links the Shopify connection to the
-// new seller account server-side) and clears it once used, so it's never replayed.
+// new seller account server-side) and clears it once the signup actually succeeds.
+// Read with peekPendingShopifyShop() (non-destructive) when building the signup request, and
+// only call takePendingShopifyShop() to clear it after api.signup() resolves — details validation
+// can fail server-side (duplicate phone/email, etc.) and send the seller back to fix a field and
+// resubmit, so clearing on read alone would silently drop the shop link on that first failed try.
 export function rememberPendingShopifyShop(shop: string): void {
   try { sessionStorage.setItem(SHOPIFY_SHOP_KEY, shop); } catch { /* storage blocked */ }
+}
+export function peekPendingShopifyShop(): string | null {
+  try { return sessionStorage.getItem(SHOPIFY_SHOP_KEY); } catch { return null; }
 }
 export function takePendingShopifyShop(): string | null {
   try {

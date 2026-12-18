@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
-  api, ApiError, setToken, takePendingShopifyShop, DOC_LABELS, fmtDate,
+  api, ApiError, setToken, peekPendingShopifyShop, takePendingShopifyShop, DOC_LABELS, fmtDate,
   type DocType, type OnboardingState, type Seller, type SellerCountry,
 } from "../lib/seller-api";
 import { useSeller } from "../lib/useSeller";
@@ -283,12 +283,13 @@ function DetailsStep({ seller, onSaved, readOnly = false, market, onMarket }: {
         if (!gst) body.aadhaar_number = f.aadhaar_number;
       }
       // Only on first signup (no seller row yet) — links this account to the Shopify connection
-      // they came from, if any. Read once and cleared, so a later edit of these details never resends it.
-      if (!seller) {
-        const shop = takePendingShopifyShop();
-        if (shop) body.shop = shop;
-      }
+      // they came from, if any. Peek (non-destructive): if api.signup below rejects this submit
+      // (duplicate phone/email, validation, etc.), the seller fixes a field and resubmits, and
+      // that retry needs the shop value too — so it's only cleared once signup actually succeeds.
+      const pendingShop = !seller ? peekPendingShopifyShop() : null;
+      if (pendingShop) body.shop = pendingShop;
       const res = await api.signup(body);
+      if (pendingShop) takePendingShopifyShop();
       if (res.token) setToken(res.token);
       await onSaved();
     } catch (err) {
