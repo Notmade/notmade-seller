@@ -34,7 +34,11 @@ describe.each(pages)("$name tutorial video", ({ content, file, html }) => {
     expect(t.chapters.map((c) => [c.title, c.start])).toEqual(CHAPTERS);
   });
 
-  it("renders with the poster, a captions track that starts off, and every chapter", () => {
+  // The UAE page dropped its tutorial-video section (the noon.com reference page it's styled after
+  // doesn't use one); its video files and chapter data stay valid above in case that changes again.
+  const itOrSkip = file === "uae" ? it.skip : it;
+
+  itOrSkip("renders with the poster, a captions track that starts off, and every chapter", () => {
     const out = html();
     expect(out).toContain(`poster="${t.poster}"`);
     expect(out).toContain(`src="${t.src}"`);
@@ -43,4 +47,10 @@ describe.each(pages)("$name tutorial video", ({ content, file, html }) => {
     expect(out).not.toMatch(/<track[^>]*default/);
     for (const [title] of CHAPTERS) expect(out).toContain(title);
   });
+
+  if (file === "uae") {
+    it("no longer renders the tutorial video section on the page", () => {
+      expect(html()).not.toContain(`poster="${t.poster}"`);
+    });
+  }
 });

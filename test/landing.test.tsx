@@ -23,7 +23,10 @@ const indiaHtml = () => renderToStaticMarkup(<IndiaLanding />);
 
 const text = (html: string) => html.replace(/&#x27;/g, "'");
 /** The page without the neutral switcher, which is the only place the other country may appear. */
-const withoutSwitcher = (html: string) => html.replace(/<nav class="n-switch"[\s\S]*?<\/nav>/g, "");
+// Two switcher-ish spots name the other country: CountrySwitch's own <nav>, and the one-line
+// "Selling in X / Sell in Y instead" under the hero headline (same idea, different markup).
+const withoutSwitcher = (html: string) =>
+  html.replace(/<nav class="n-switch"[\s\S]*?<\/nav>/g, "").replace(/<p class="n-hero-market[\s\S]*?<\/p>/g, "");
 /** The India page's dropshipper section: it deliberately names the UAE and its own 27% rate,
  *  so the "no other country" and "only configured rates" purity checks exclude it on purpose. */
 const withoutDropship = (html: string) => html.replace(/<section[^>]*id="dropship"[\s\S]*?<\/section>/g, "");
@@ -44,16 +47,16 @@ describe("landing selection by country", () => {
     expect(selectMode(undefined, "xx")).toBe("in");
   });
 
-  it("switches between the countries with flags, from both pages", () => {
-    for (const html of [indiaHtml(), uaeHtml()]) {
-      const nav = html.match(/<nav class="n-switch"[\s\S]*?<\/nav>/)![0];
-      expect(nav).toMatch(/India/);
-      expect(nav).toMatch(/UAE/);
-      expect((nav.match(/<svg/g) ?? []).length).toBe(2);
-    }
+  it("India links out to the UAE page with flags; the UAE page names no other country", () => {
+    const indiaNav = indiaHtml().match(/<nav class="n-switch"[\s\S]*?<\/nav>/)![0];
+    expect(indiaNav).toMatch(/India/);
+    expect(indiaNav).toMatch(/UAE/);
+    expect((indiaNav.match(/<svg/g) ?? []).length).toBe(2);
     expect(indiaHtml()).toContain('aria-current="true"');
     expect(indiaHtml()).toContain('href="/uae" data-flip-link');
-    expect(uaeHtml()).toContain('href="/?market=in" data-flip-link');
+    // The UAE page is UAE-only: no switcher, no "sell in India instead" link anywhere on it.
+    expect(uaeHtml()).not.toContain('<nav class="n-switch"');
+    expect(uaeHtml()).not.toContain('href="/?market=in"');
   });
 
   it("flips with CSS and turns it off for reduced motion and low-end devices", () => {
