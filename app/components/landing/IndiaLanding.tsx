@@ -24,7 +24,7 @@ export default function IndiaLanding({ rates = india.rates }: { rates?: RateRow[
         webPageLd({ name: india.meta.title, description: india.meta.description, path: "/", country: "IN" }),
         faqLd(india.faq),
       ]}>
-      <Hero hero={india.hero} rates={rates} primary={primary} secondary={{ label: "How to register", href: "#how" }} />
+      <Hero code={india.code} hero={india.hero} rates={rates} primary={primary} secondary={{ label: "How to register", href: "#how" }} />
 
       <section className="n-sec n-sec-soft" id="commission" aria-labelledby="commission-h">
         <div className="n-wrap">

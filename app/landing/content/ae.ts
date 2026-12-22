@@ -47,6 +47,14 @@ export const CONCIERGE = {
   ] satisfies Item[],
 };
 
+export const REACH = {
+  title: "Your products, on every Notmade storefront.",
+  sub: `List once in your seller panel. It sells on ${host} and in the Notmade shopping app — one catalogue, one set of orders, no extra work.`,
+  appUrl: "https://play.google.com/store/apps/details?id=com.notmade.app",
+  appCta: "Download the Notmade app",
+  appNote: "The app shoppers use to browse and buy — including your products.",
+};
+
 export const CHANNEL = {
   title: "A new sales channel for UAE brands.",
   sub: "Keep your own store. Add NOTMADE as another way to reach shoppers across the UAE.",

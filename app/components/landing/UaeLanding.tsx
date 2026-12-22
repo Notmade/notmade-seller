@@ -1,4 +1,4 @@
-import uae, { CHANNEL, CONCIERGE, PAYMENTS, WAITLIST } from "@/app/landing/content/ae";
+import uae, { CHANNEL, CONCIERGE, PAYMENTS, REACH, WAITLIST } from "@/app/landing/content/ae";
 import { faqLd, organizationLd, webPageLd } from "@/app/lib/seo";
 import { uaePaymentOptions, type StorePaymentConfig } from "@/app/lib/landing-data";
 import { AED } from "@/app/lib/currency";
@@ -9,6 +9,7 @@ import { Cards, FaqSection, FinalCta, Heading, Hero, Page, Points, RateTiles, St
 
 const SECTIONS = [
   { id: "commission", label: "Commission" },
+  { id: "reach", label: "Sell everywhere" },
   { id: "payments", label: "Payments" },
   { id: "team", label: "Our team" },
   { id: "how", label: "How to register" },
@@ -28,7 +29,7 @@ export default function UaeLanding({ rates = uae.rates, payments, signupOpen }: 
         webPageLd({ name: uae.meta.title, description: uae.meta.description, path: "/uae", country: "AE" }),
         faqLd(uae.faq),
       ]}>
-      <Hero hero={uae.hero} rates={rates} primary={primary} secondary={{ label: "See the commission", href: "#commission" }} />
+      <Hero code={uae.code} hero={uae.hero} rates={rates} primary={primary} secondary={{ label: "See the commission", href: "#commission" }} />
 
       <section className="n-sec" id="commission" aria-labelledby="commission-h">
         <div className="n-wrap">
@@ -39,6 +40,18 @@ export default function UaeLanding({ rates = uae.rates, payments, signupOpen }: 
             <Calculator currency={AED} defaultPrice={uae.commission.example} note="Before any VAT on commission and adjustments."
               rates={rates.map((r) => ({ label: r.short, pct: r.pct }))} />
           </div>
+        </div>
+      </section>
+
+      <section className="n-sec n-sec-soft" id="reach" aria-labelledby="reach-h">
+        <div className="n-wrap n-reach">
+          <div>
+            <Heading id="reach-h" eyebrow="One catalogue, two storefronts" title={REACH.title} sub={REACH.sub} />
+          </div>
+          <a href={REACH.appUrl} target="_blank" rel="noreferrer" className="n-reach-badge nr">
+            <span>{REACH.appCta}</span>
+            <strong>Google Play</strong>
+          </a>
         </div>
       </section>
 

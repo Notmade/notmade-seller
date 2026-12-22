@@ -4,7 +4,7 @@ import type { ModeCode } from "@/app/landing/content/types";
 import { FLAG_AE, FLAG_IN } from "@/src/config/flags";
 
 // /?market=in beats a remembered UAE choice; the page's canonical stays /
-const COUNTRIES = [
+export const COUNTRIES = [
   { code: "in", name: "India", href: "/?market=in", flag: FLAG_IN },
   { code: "ae", name: "UAE", href: "/uae", flag: FLAG_AE },
 ] as const;
