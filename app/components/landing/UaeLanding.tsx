@@ -22,14 +22,14 @@ export default function UaeLanding({ rates = uae.rates, payments, signupOpen }: 
   const primary = signupOpen ? uae.signup : { label: WAITLIST.cta, href: "#start" };
   const { options, moreComing } = uaePaymentOptions(payments);
   return (
-    <Page content={uae} sections={SECTIONS} primary={primary}
+    <Page content={uae} sections={SECTIONS} primary={primary} showCountrySwitch={false}
       footerLinks={[{ label: "How to register", href: "#how" }, { label: "Commission", href: "#commission" }]}
       ld={[
         organizationLd({ legalName: LEGAL_ENTITY_UAE, url: UAE_SITE_URL, country: "AE" }),
         webPageLd({ name: uae.meta.title, description: uae.meta.description, path: "/uae", country: "AE" }),
         faqLd(uae.faq),
       ]}>
-      <Hero code={uae.code} hero={uae.hero} rates={rates} primary={primary} secondary={{ label: "See the commission", href: "#commission" }} />
+      <Hero hero={uae.hero} rates={rates} primary={primary} secondary={{ label: "See the commission", href: "#commission" }} />
 
       <section className="n-sec" id="commission" aria-labelledby="commission-h">
         <div className="n-wrap">
@@ -80,9 +80,9 @@ export default function UaeLanding({ rates = uae.rates, payments, signupOpen }: 
         </div>
       </section>
 
-      <Steps steps={uae.steps} tutorial={uae.tutorial} cta={primary} />
+      <Steps steps={uae.steps} cta={primary} />
       <FaqSection items={uae.faq} />
-      <FinalCta code="ae" final={signupOpen ? uae.final : WAITLIST.final}>
+      <FinalCta final={signupOpen ? uae.final : WAITLIST.final}>
         {signupOpen
           ? <a href={uae.signup.href} className="n-btn n-btn-red">{uae.signup.label}</a>
           : <WaitlistForm label={WAITLIST.label} done={WAITLIST.done} market={WAITLIST.market}

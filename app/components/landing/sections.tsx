@@ -9,8 +9,10 @@ import { flipCss, flipScript } from "./flip";
 import { ldJson } from "@/app/lib/seo";
 import "./landing.css";
 
-export function Page({ content, sections, footerLinks, primary, ld, children }: {
+export function Page({ content, sections, footerLinks, primary, ld, children, showCountrySwitch = true }: {
   content: PageContent; sections: Section[]; footerLinks: Cta[]; primary: Cta; ld: unknown[]; children: React.ReactNode;
+  /** Off for a page scoped to one country only (e.g. the UAE domain) — no "sell in X instead" link out of it. */
+  showCountrySwitch?: boolean;
 }) {
   return (
     <div className="n" data-mode={content.code}>
@@ -18,7 +20,7 @@ export function Page({ content, sections, footerLinks, primary, ld, children }: 
       <script dangerouslySetInnerHTML={{ __html: flipScript }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
       <a href="#main" className="n-skip">Skip to content</a>
-      <div className="n-top"><CountrySwitch value={content.code} /></div>
+      {showCountrySwitch && <div className="n-top"><CountrySwitch value={content.code} /></div>}
       <SiteHeader code={content.code} sections={sections} login={content.login} primary={primary} />
       <Reveal>{children}</Reveal>
       <a href={primary.href} className="n-btn n-btn-red n-sticky-cta">{primary.label}</a>
@@ -118,7 +120,7 @@ export function Points({ items }: { items: Item[] }) {
   );
 }
 
-export function Steps({ steps, tutorial, cta }: { steps: PageContent["steps"]; tutorial: PageContent["tutorial"]; cta: Cta }) {
+export function Steps({ steps, tutorial, cta }: { steps: PageContent["steps"]; tutorial?: PageContent["tutorial"]; cta: Cta }) {
   return (
     <section className="n-sec n-sec-soft" id="how" aria-labelledby="how-h">
       <div className="n-wrap">
@@ -131,7 +133,7 @@ export function Steps({ steps, tutorial, cta }: { steps: PageContent["steps"]; t
             </li>
           ))}
         </ol>
-        <TutorialVideo video={tutorial} />
+        {tutorial && <TutorialVideo video={tutorial} />}
         <div className="n-cta nr"><a href={cta.href} className="n-btn n-btn-red">{cta.label}</a></div>
       </div>
     </section>
@@ -152,14 +154,14 @@ export function FaqSection({ items }: { items: PageContent["faq"] }) {
   );
 }
 
-export function FinalCta({ code, final, children }: { code: PageContent["code"]; final: PageContent["final"]; children: React.ReactNode }) {
+export function FinalCta({ code, final, children }: { code?: PageContent["code"]; final: PageContent["final"]; children: React.ReactNode }) {
   return (
     <section className="n-final" id="start" aria-labelledby="start-h">
       <div className="n-wrap">
         <h2 id="start-h" className="n-h2 nr">{final.title}</h2>
         <p className="n-lead nr">{final.sub}</p>
         <div className="n-cta nr">{children}</div>
-        <div className="n-switch-row nr"><CountrySwitch value={code} /></div>
+        {code && <div className="n-switch-row nr"><CountrySwitch value={code} /></div>}
       </div>
     </section>
   );
