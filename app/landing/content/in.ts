@@ -63,7 +63,7 @@ export const DROPSHIP = {
     { title: "You keep doing what you do", desc: "Hold your own stock, run your own marketing, and ship the order yourself." },
     { title: "We run the UAE side", desc: "NOTMADE lists, sells and collects payment in AED, and handles UAE compliance for the sale." },
     { title: `${DROPSHIP_COMMISSION_PCT}% commission`, desc: "One flat rate on every confirmed, delivered UAE order. No UAE trade licence needed to start." },
-    { title: "More than one storefront", desc: "Beyond uae.notmade.in, eligible products can also be listed on Amazon UAE and Noon UAE." },
+    { title: "More than one storefront", desc: "Beyond notmade.ae, eligible products can also be listed on Amazon UAE and Noon UAE." },
   ] satisfies Item[],
   whatsapp: [
     { country: "UAE", number: "971557590282", display: "+971 55 759 0282" },

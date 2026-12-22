@@ -4,7 +4,7 @@
 import { AED } from "@/app/lib/currency";
 import type { Entity, Item, PageContent, RateRow } from "./types";
 
-export const STORE_URL = "https://uae.notmade.in";
+export const STORE_URL = "https://notmade.ae";
 export const SUPPORT_EMAIL = "care@notmade.in";
 const host = STORE_URL.replace(/^https?:\/\//, "");
 
