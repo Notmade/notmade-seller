@@ -395,18 +395,4 @@ html.n-flipping { background: #0B0B0C; }
 .n-reach-badge span { font-size: 11px; color: rgba(255,255,255,.6); }
 .n-reach-badge strong { font-family: var(--font-bebas), "Bebas Neue", Impact, sans-serif; font-weight: 400; font-size: 26px; letter-spacing: .01em; }
 
-/* ══ UAE mode: noon-style bold black + gold, scoped to data-mode="ae" only — India is untouched ══ */
-[data-mode="ae"] { --red: #B8860B; }
-[data-mode="ae"] .n-btn-red { background: #FFC400; color: #0B0B0C !important; }
-[data-mode="ae"] .n-btn-red:hover { background: #FFD94D; }
-[data-mode="ae"] .n-logo span { color: #FFC400; }
-[data-mode="ae"] .n-hero .n-kicker { color: #FFC400; }
-[data-mode="ae"] .n-hero .n-h1 .red { color: #FFC400; }
-[data-mode="ae"] .n-sec-dark .n-eyebrow { color: #FFC400; }
-[data-mode="ae"] .n-hero::before { background: radial-gradient(closest-side, rgba(255,196,0,.3), rgba(255,196,0,0)); }
-[data-mode="ae"] .n-tile:first-child { background: var(--ink); }
-[data-mode="ae"] .n-tile:first-child strong { color: #FFC400; }
-[data-mode="ae"] .n-stack-card:first-child { background: linear-gradient(140deg, #1a1a1a, #000); }
-[data-mode="ae"] .n-stack-card:first-child strong { color: #FFC400; }
-[data-mode="ae"] .n-reach-badge strong { color: #FFC400; }
-[data-mode="ae"] .n-step-n { background: #0B0B0C; }
+[data-mode="ae"] .n-reach-badge strong { color: var(--red); }
