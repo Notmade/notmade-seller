@@ -62,6 +62,7 @@ export const CHANNEL = {
     { title: "Your prices, in AED", desc: "You set every price. NOTMADE never changes it." },
     { title: "Your brand on the page", desc: `Your products and brand name on ${host}.` },
     { title: "One seller panel", desc: "Orders, stock, products and payouts in one place on any device." },
+    { title: "1-click Shopify integration", desc: "Coming soon: connect your Shopify store and sync products in one click." },
   ] satisfies Item[],
 };
 

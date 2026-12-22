@@ -28,7 +28,8 @@ export function Page({ content, sections, footerLinks, primary, ld, children }: 
 }
 
 export function Hero({ code, hero, rates, primary, secondary }: {
-  code: PageContent["code"]; hero: PageContent["hero"]; rates: RateRow[]; primary: Cta; secondary: Cta;
+  /** Left out on a page that is about neither country in particular — no India/UAE line shows. */
+  code?: PageContent["code"]; hero: PageContent["hero"]; rates: RateRow[]; primary: Cta; secondary: Cta;
 }) {
   return (
     <section className="n-hero" id="top">
@@ -43,13 +44,15 @@ export function Hero({ code, hero, rates, primary, secondary }: {
             <a href={primary.href} className="n-btn n-btn-red">{primary.label}</a>
             <a href={secondary.href} className="n-btn n-btn-ghost">{secondary.label}</a>
           </div>
-          <p className="n-hero-market nh">
-            {COUNTRIES.map((c) => (
-              c.code === code
-                ? <span key={c.code} aria-current="true">Selling in {c.name}</span>
-                : <a key={c.code} href={c.href}>Sell in {c.name} instead →</a>
-            ))}
-          </p>
+          {code && (
+            <p className="n-hero-market nh">
+              {COUNTRIES.map((c) => (
+                c.code === code
+                  ? <span key={c.code} aria-current="true">Selling in {c.name}</span>
+                  : <a key={c.code} href={c.href}>Sell in {c.name} instead →</a>
+              ))}
+            </p>
+          )}
         </div>
         <RateStack rates={rates} />
       </div>

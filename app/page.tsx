@@ -1,26 +1,15 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import IndiaLanding from "./components/landing/IndiaLanding";
-import india from "./landing/content/in";
-import { MARKET_COOKIE, selectMode } from "./landing/content";
-import { loadPublicRates, withLiveStandardRate } from "./lib/landing-data";
+import SellerLanding from "./components/landing/SellerLanding";
 import { pageMetadata } from "./lib/seo";
-import { uaeMetadata } from "./uae/metadata";
-import UaePage from "./uae/page";
 
-// The country decides the whole page
-export const dynamic = "force-dynamic";
+// One seller landing page for both India and the UAE — the country choice lives in registration
+// (see /login?apply=1), not on separate marketing pages. /uae redirects here (app/uae/page.tsx).
+export const metadata: Metadata = pageMetadata({
+  title: "Sell on NOTMADE | India and UAE",
+  description: "One seller panel for India and the UAE. Tell us where you sell when you register — your currency, agreement and payouts follow automatically.",
+  path: "/",
+});
 
-type Search = { [key: string]: string | string[] | undefined };
-
-const modeFor = (s: Search) => selectMode(s.market, cookies().get(MARKET_COOKIE)?.value);
-
-export function generateMetadata({ searchParams }: { searchParams: Search }): Metadata {
-  return modeFor(searchParams) === "ae" ? uaeMetadata : pageMetadata({ ...india.meta, path: "/", locale: "en_IN" });
-}
-
-export default async function Home({ searchParams }: { searchParams: Search }) {
-  if (modeFor(searchParams) === "ae") return <UaePage />;
-  const live = await loadPublicRates();
-  return <IndiaLanding rates={withLiveStandardRate(india.rates, live?.india_pct)} />;
+export default function Home() {
+  return <SellerLanding />;
 }
