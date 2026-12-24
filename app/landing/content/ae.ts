@@ -2,7 +2,10 @@
 // of the site quotes. Edit here and every page follows. Only UAE facts live in this file.
 // Payment methods are never written here: they come live from /app/config (app/lib/landing-data.ts).
 import { AED } from "@/app/lib/currency";
-import type { Entity, Item, PageContent, RateRow } from "./types";
+import type { Entity, HeroBadge, Item, PageContent, RateRow } from "./types";
+
+/** The customer-facing app, same listing for shoppers in both countries. */
+export const APP_URL = "https://play.google.com/store/apps/details?id=com.notmade.app";
 
 export const STORE_URL = "https://notmade.ae";
 export const SUPPORT_EMAIL = "care@notmade.in";
@@ -50,7 +53,7 @@ export const CONCIERGE = {
 export const REACH = {
   title: "Your products, on every Notmade storefront.",
   sub: `List once in your seller panel. It sells on ${host} and in the Notmade shopping app — one catalogue, one set of orders, no extra work.`,
-  appUrl: "https://play.google.com/store/apps/details?id=com.notmade.app",
+  appUrl: APP_URL,
   appCta: "Download the Notmade app",
   appNote: "The app shoppers use to browse and buy — including your products.",
 };
@@ -77,6 +80,11 @@ const uae: PageContent = {
     kicker: "For UAE brands",
     headline: ["Your next", "sales channel."],
     sub: `Reach more shoppers across the UAE on ${host}. Real people helping shoppers buy, and AED payouts to your bank. ${SETTLEMENT_LINE}`,
+    badges: [
+      { icon: "delivery", title: "Same-day or next-day, across the UAE", sub: "Every emirate, on every order" },
+      { icon: "app", title: "Shoppers buy in the Notmade app", sub: "Play Store", href: APP_URL },
+      { icon: "shopify", title: "1-click Shopify integration", sub: "Launching soon", soon: true },
+    ] satisfies HeroBadge[],
   },
   rates: RATES,
   commission: { title: "Commission.", sub: "Simple rates by category.", example: 1000 },

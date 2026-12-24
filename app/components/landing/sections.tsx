@@ -1,5 +1,5 @@
 // Page sections shared by the landing pages. Copy always arrives as props.
-import type { Cta, Item, PageContent, RateRow } from "@/app/landing/content/types";
+import type { Cta, HeroBadge, Item, PageContent, RateRow } from "@/app/landing/content/types";
 import type { Section } from "./SiteHeader";
 import SiteHeader from "./SiteHeader";
 import CountrySwitch, { COUNTRIES } from "./CountrySwitch";
@@ -46,6 +46,7 @@ export function Hero({ code, hero, rates, primary, secondary }: {
             <a href={primary.href} className="n-btn n-btn-red">{primary.label}</a>
             <a href={secondary.href} className="n-btn n-btn-ghost">{secondary.label}</a>
           </div>
+          <HeroBadges items={hero.badges} />
           {code && (
             <p className="n-hero-market nh">
               {COUNTRIES.map((c) => (
@@ -59,6 +60,56 @@ export function Hero({ code, hero, rates, primary, secondary }: {
         <RateStack rates={rates} />
       </div>
     </section>
+  );
+}
+
+/** The three facts a seller decides on fastest: how quick delivery is, where shoppers buy, and what's coming next. */
+function HeroBadges({ items }: { items: HeroBadge[] }) {
+  return (
+    <ul className="n-hero-badges nh">
+      {items.map((b) => {
+        const inner = (
+          <>
+            <BadgeIcon icon={b.icon} />
+            <span><strong>{b.title}</strong><small>{b.sub}</small></span>
+          </>
+        );
+        const cls = `n-hero-badge${b.soon ? " n-hero-badge-soon" : ""}`;
+        return (
+          <li key={b.title}>
+            {b.href
+              ? <a href={b.href} target="_blank" rel="noreferrer" className={cls}>{inner}</a>
+              : <span className={cls}>{inner}</span>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function BadgeIcon({ icon }: { icon: HeroBadge["icon"] }) {
+  if (icon === "delivery") {
+    return (
+      <span className="n-badge-icon n-badge-icon-delivery" aria-hidden>
+        <svg viewBox="0 0 28 28" width="22" height="22"><path d="M3 8h13v9H3z" fill="none" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M16 11h5l4 4v2h-9z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+          <circle cx="8" cy="19.5" r="2.1" fill="currentColor" /><circle cx="20" cy="19.5" r="2.1" fill="currentColor" /></svg>
+        <i />
+      </span>
+    );
+  }
+  if (icon === "shopify") {
+    return (
+      <span className="n-badge-icon" aria-hidden>
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 3h10l2 4-2 14H7L5 7z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M9 7c0-2.2 1.3-4 3-4s3 1.8 3 4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+      </span>
+    );
+  }
+  return (
+    <span className="n-badge-icon" aria-hidden>
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 3.5v17l15-8.5z" fill="currentColor" /></svg>
+    </span>
   );
 }
 

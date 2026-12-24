@@ -1,7 +1,10 @@
 // India: every rate, line of copy and company detail on the India seller page, and the India facts
 // the rest of the site quotes. Edit here and every page follows. Only India facts live in this file.
 import { INR, formatMoney } from "@/app/lib/currency";
-import type { Entity, Item, PageContent, RateRow } from "./types";
+import type { Entity, HeroBadge, Item, PageContent, RateRow } from "./types";
+
+/** The customer-facing app, same listing for shoppers in both countries. */
+export const APP_URL = "https://play.google.com/store/apps/details?id=com.notmade.app";
 
 export const STORE_URL = "https://notmade.in";
 const host = STORE_URL.replace(/^https?:\/\//, "");
@@ -63,6 +66,11 @@ const india: PageContent = {
     kicker: "For brands in India",
     headline: ["Sell across", "India."],
     sub: `Handmade, fashion and many more categories on ${host}. ${SHIPPING_LINE} ${SETTLEMENT_LINE}`,
+    badges: [
+      { icon: "delivery", title: "Delhi NCR in under 3 hours", sub: "Through NOTMADE's partnered delivery network" },
+      { icon: "app", title: "Shoppers buy in the Notmade app", sub: "Play Store", href: APP_URL },
+      { icon: "shopify", title: "1-click Shopify integration", sub: "Launching soon", soon: true },
+    ] satisfies HeroBadge[],
   },
   rates: RATES,
   commission: { title: "Commission.", note: TAX_NOTE, example: 1999 },

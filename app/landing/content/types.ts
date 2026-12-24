@@ -41,11 +41,22 @@ export interface Tutorial {
   chapters: Chapter[];
 }
 
+/** One quick-fact pill under the hero: a delivery promise, the Shopify badge, or the app badge. */
+export interface HeroBadge {
+  icon: "delivery" | "shopify" | "app";
+  title: string;
+  /** Small print under the title, e.g. "Play Store" or "Launching soon". */
+  sub: string;
+  href?: string;
+  /** Dashed, muted treatment for something not live yet (e.g. Shopify). */
+  soon?: boolean;
+}
+
 export interface PageContent {
   code: ModeCode;
   label: string;
   meta: { title: string; description: string };
-  hero: { kicker: string; headline: string[]; sub: string };
+  hero: { kicker: string; headline: string[]; sub: string; badges: HeroBadge[] };
   /** Commission lines, in the order the page shows them. */
   rates: RateRow[];
   commission: { title: string; sub?: string; note?: string; example: number };
