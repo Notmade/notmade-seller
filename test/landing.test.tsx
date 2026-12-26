@@ -156,7 +156,7 @@ describe("UAE page", () => {
 
   it("positions the USD 35 registration fee and the USD 20 that goes into ads", () => {
     const section = page.split('id="fee"')[1].split("</section>")[0];
-    expect(section).toContain("USD 35 to register. USD 20 of it goes into your ads.");
+    expect(section.replace(/\u00a0/g, " ")).toContain("USD 35 to register. USD 20 of it goes into your ads.");
     expect(section).toMatch(/USD 20<\/strong><span>Ads for your products[\s\S]*USD 15<\/strong>/);
   });
 

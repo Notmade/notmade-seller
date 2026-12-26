@@ -1000,7 +1000,7 @@ a.sp-row:hover { background: #FAFAFA; }
 .cp-search svg { flex: none; }
 .cp-search input { flex: 1; min-width: 0; height: 50px; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: #0A0A0A; }
 .cp-search input::-webkit-search-cancel-button { display: none; }
-.cp-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(44px, 11%), 1fr)); gap: 4px 0; margin-top: 12px; }
+.cp-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 0; margin-top: 12px; }
 .cp-quick button { display: grid; place-items: center; height: 44px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; }
 .cp-quick .cp-flag { width: 100%; max-width: 36px; height: auto; }
 .cp-quick button:hover { background: #F1F1F1; }
@@ -1019,3 +1019,4 @@ a.sp-row:hover { background: #FAFAFA; }
 .lg-picker { margin-top: 22px; }
 .lg-pill:has(button) { padding: 0 6px 0 12px; }
 .lg-pill button { min-height: 44px; min-width: 44px; margin-left: 2px; padding: 0 6px; border: 0; background: none; font: inherit; font-weight: 700; color: #C00500; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+@media (min-width: 480px) { .cp-quick { grid-template-columns: repeat(8, minmax(0, 1fr)); } }

@@ -76,7 +76,8 @@ export const COMMISSION_BY_BASE = {
 };
 
 export const FEE = {
-  title: `USD ${REGISTRATION_FEE.usd} to register. USD ${REGISTRATION_FEE.adsUsd} of it goes into your ads.`,
+  // No-break spaces keep each amount on one line
+  title: `USD\u00a0${REGISTRATION_FEE.usd} to register. USD\u00a0${REGISTRATION_FEE.adsUsd} of it goes into your ads.`,
   sub: "Your registration pays for your first promotion. We spend that part on ads that put your products in front of UAE shoppers.",
   parts: [
     { usd: REGISTRATION_FEE.adsUsd, label: "Ads for your products" },
