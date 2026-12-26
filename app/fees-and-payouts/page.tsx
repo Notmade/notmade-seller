@@ -20,12 +20,12 @@ const ROWS: { label: string; india: string; uae: string }[] = [
   {
     label: "Commission",
     india: `${COMMISSION_STATEMENT_INDIA} The commission is on the selling price, inclusive of applicable taxes, of each confirmed and delivered order. Your exact rate is in your agreement before you sign.`,
-    uae: `A commission on the ${AED} selling price of each confirmed and delivered order. ${uaeRateSentence()} Sellers based outside the UAE pay ${OVERSEAS_COMMISSION_PCT}% on every category.`,
+    uae: `A commission on the ${AED} selling price of each confirmed and delivered order. ${uaeRateSentence()} Sellers based outside the UAE pay ${OVERSEAS_COMMISSION_PCT}% on every category when they take care of shipping and customs, and see the rate for the other choice when they register.`,
   },
   {
     label: "Other fees",
     india: "No listing fee, no setup fee and no monthly subscription.",
-    uae: `USD ${REGISTRATION_FEE.usd} once, to register. USD ${REGISTRATION_FEE.adsUsd} of it is spent on ads for your products.`,
+    uae: `None for businesses registered in the UAE. Sellers based outside the UAE pay USD ${REGISTRATION_FEE.usd} once, to register. USD ${REGISTRATION_FEE.adsUsd} of it is spent on ads for your products.`,
   },
   {
     label: "Selling price",

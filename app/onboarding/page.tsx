@@ -16,10 +16,10 @@ import { countryDocLabel, docsFor, needsPan } from "../lib/country-docs";
 import { SETTLEMENT_DAYS, marketForCountry, type Market } from "@/src/config/markets";
 import { sellerCountry } from "../lib/currency";
 import { COMMISSION_STATEMENT_INDIA } from "../lib/seller-config";
-import { OVERSEAS_COMMISSION_PCT, REGISTRATION_FEE } from "../lib/open-terms";
+import { OVERSEAS_COMMISSION, REGISTRATION_FEE } from "../lib/open-terms";
 import { chosenRateText, usableCard, whoShipsOption, type FulfilmentMode, type RateCard } from "../lib/rate-card";
 import {
-  SELL_CATEGORIES, UNASKED_FULFILMENT_MODE, fulfilmentModeToSend, loadSellCategories, rateStepComplete, saveSellCategories, sellsPhones,
+  SELL_CATEGORIES, fulfilmentModeToSend, loadSellCategories, rateStepComplete, saveSellCategories, sellsPhones,
   type SellCategory,
 } from "../lib/sell-categories";
 import { isOverseas, validateDetails, type DetailsErrors, type DetailsInput } from "../lib/validate";
@@ -220,7 +220,7 @@ function DetailsStep({ seller, onSaved, readOnly = false }: {
   const [f, setF] = useState<DetailsForm>(() => {
     const form = seller ? fromSeller(seller) : newSellerForm(loadChosenCountry());
     // A stored value is only the seller's answer if they said they sell phones: see UNASKED_FULFILMENT_MODE
-    return readOnly || sellsPhones(sells) ? form : { ...form, default_fulfilment_mode: "" };
+    return readOnly || isOverseas(form) || sellsPhones(sells) ? form : { ...form, default_fulfilment_mode: "" };
   });
   // The UAE asks what the seller sells before their business details. A seller coming back skips it.
   const [rateStepDone, setRateStepDone] = useState(() => !!seller && rateStepComplete(sells, f.default_fulfilment_mode));
@@ -280,7 +280,6 @@ function DetailsStep({ seller, onSaved, readOnly = false }: {
     try {
       let body: Record<string, unknown>;
       if (abroad) {
-        const mode = seller?.default_fulfilment_mode ? undefined : UNASKED_FULFILMENT_MODE;
         const company = f.business_type === "company";
         body = {
           seller_country: "AE", business_country: f.business_country, business_type: f.business_type,
@@ -288,8 +287,7 @@ function DetailsStep({ seller, onSaved, readOnly = false }: {
           phone: `+${getCountry(f.business_country)!.dial}${f.phone.replace(/\D/g, "")}`,
           address_line: f.address_line, city: f.city, state: f.state, pincode: f.pincode,
           registration_number: company ? f.registration_number.trim().toUpperCase() : "", tax_number: f.tax_number.trim().toUpperCase(),
-          id_document_type: f.id_document_type,
-          ...(mode ? { default_fulfilment_mode: mode } : {}),
+          id_document_type: f.id_document_type, default_fulfilment_mode: f.default_fulfilment_mode,
         };
       } else if (f.seller_country === "AE") {
         const mode = fulfilmentModeToSend(sells, f.default_fulfilment_mode, seller?.default_fulfilment_mode);
@@ -385,7 +383,9 @@ function DetailsStep({ seller, onSaved, readOnly = false }: {
           {countryRow}
           {uaeRates
             ? readOnly ? rateStep : <RateStepSummary sells={sells} onChange={() => setRateStepDone(false)} />
-            : canContinue && (abroad ? <OverseasTerms /> : <IndiaTerms />)}
+            : canContinue && (abroad
+              ? <OverseasShipping value={f.default_fulfilment_mode} error={fe.default_fulfilment_mode} onChange={v => setF(p => ({ ...p, default_fulfilment_mode: v }))} />
+              : <IndiaTerms />)}
 
           {blocked && chosen && <WaitlistNote market={chosen} />}
 
@@ -697,13 +697,27 @@ function CountryStep({ onChoose }: { onChoose: (code: string) => void }) {
   );
 }
 
-/** One rate for every seller based outside the UAE. The agreement states the same. */
-function OverseasTerms() {
+/** Who gets the goods to the UAE. It sets the commission of a seller based outside the UAE, and the agreement states both. */
+function OverseasShipping({ value, onChange, error }: { value: DetailsForm["default_fulfilment_mode"]; onChange: (v: FulfilmentMode) => void; error?: string }) {
+  const options: { mode: FulfilmentMode; title: string; sub: string }[] = [
+    { mode: "seller_ships", title: "I take care of shipping and customs", sub: "You bring your products into the UAE at your own cost, including duty and import VAT." },
+    { mode: "notmade_ships", title: "Notmade takes care of the courier", sub: "We arrange and pay the courier to the UAE, and arrange customs clearance. Duty and import VAT stay with you." },
+  ];
   return (
-    <div style={{ padding: "12px 14px", borderRadius: 12, background: "#F6F6F6", fontSize: 14, lineHeight: 1.6, color: "#333333" }}>
-      <p><strong>Commission:</strong> {OVERSEAS_COMMISSION_PCT}% on every category, taken only when an order is delivered.</p>
-      <p><strong>Prices and payouts:</strong> in AED. Settled within {SETTLEMENT_DAYS} days, to your own bank account.</p>
-    </div>
+    <section aria-labelledby="overseas-ship-h" style={{ padding: 16, borderRadius: 12, background: "#F6F6F6" }}>
+      <h2 id="overseas-ship-h" style={{ fontSize: 16, fontWeight: 800, color: "#111111" }}>How will your products reach the UAE?</h2>
+      <p style={{ fontSize: 13, color: "#666666", margin: "2px 0 12px" }}>Your answer sets your commission on every category. It is taken only when an order is delivered.</p>
+      <div id="default_fulfilment_mode" role="radiogroup" aria-labelledby="overseas-ship-h" tabIndex={-1} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
+        {options.map(o => (
+          <Choice key={o.mode} name="default_fulfilment_mode" checked={value === o.mode} onChange={() => onChange(o.mode)}
+            title={<><span style={{ display: "block", fontSize: 24, fontWeight: 800, lineHeight: 1.1, marginBottom: 4 }}>{OVERSEAS_COMMISSION[o.mode]}%</span>{o.title}</>} sub={o.sub} />
+        ))}
+      </div>
+      {error && <p style={{ fontSize: 12, color: RED, marginTop: 8 }}>{error}</p>}
+      <p style={{ fontSize: 12, color: "#666666", marginTop: 12 }}>
+        You can change this until you sign your agreement. Prices and payouts are in AED, settled within {SETTLEMENT_DAYS} days to your own bank account.
+      </p>
+    </section>
   );
 }
 

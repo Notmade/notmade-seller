@@ -29,8 +29,8 @@ export function buildLlmsTxt(): string {
 
 ## Who can sell
 - India: businesses based in India, with or without GST registration. Documents: GSTIN and GST certificate if GST registered, otherwise PAN card and Aadhaar; plus a bank account in the business name. Products are sold on ${MAIN_SITE_URL} in ${INR}.
-- UAE store, sellers based in any other country: businesses and individuals. Documents: the registration papers issued in their country, and a passport or national ID. Products are sold on ${UAE_SITE_URL} in ${AED}, at ${OVERSEAS_COMMISSION_PCT}% commission on every category, and paid to their own bank account by SWIFT.
-- Registering to sell in the UAE costs USD ${REGISTRATION_FEE.usd} once. USD ${REGISTRATION_FEE.adsUsd} of it is spent on ads for the seller's products.
+- UAE store, sellers based in any other country: businesses and individuals. Documents: the registration papers issued in their country, and a passport or national ID. Products are sold on ${UAE_SITE_URL} in ${AED}, at ${OVERSEAS_COMMISSION_PCT}% commission on every category when the seller takes care of shipping and customs, and paid to their own bank account by SWIFT.
+- Sellers based outside the UAE pay USD ${REGISTRATION_FEE.usd} once to register; businesses registered in the UAE pay no registration fee. USD ${REGISTRATION_FEE.adsUsd} of it is spent on ads for the seller's products.
 - UAE: businesses established in the UAE with a valid trade licence. Documents: trade licence, Emirates ID or passport, TRN if VAT registered, and a UAE bank IBAN. Products are sold on ${UAE_SITE_URL} in ${AED}.
 - Products must be genuine, accurately described and legally compliant in the country of sale. In India at least ${MIN_PRODUCTS} products are needed to go live.
 

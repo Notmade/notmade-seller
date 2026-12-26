@@ -64,7 +64,7 @@ function onboarding(s: SignupState) {
   const missing = required(s).filter((d) => !s.uploaded.includes(d));
   const next = status === "approved" ? "done" : missing.length ? "documents" : !s.signedAt ? "agreement" : "review";
   return { onboarding_status: status, next_step: next, missing_fields: [], required_documents: required(s), uploaded_documents: s.uploaded, missing_documents: missing,
-    registration_fee_status: countryOf(s) === "AE" ? "pending" : null, bank_details_complete: !!s.bank, agreement_signed: !!s.signedAt, agreement_signed_at: s.signedAt, seller_country: countryOf(s) };
+    registration_fee_status: s.seller?.business_country && s.seller.business_country !== "AE" ? "pending" : null, bank_details_complete: !!s.bank, agreement_signed: !!s.signedAt, agreement_signed_at: s.signedAt, seller_country: countryOf(s) };
 }
 
 function bankView(s: SignupState) {

@@ -140,6 +140,7 @@ for (const width of WIDTHS) {
     await page.getByRole("button", { name: "Send code" }).click();
     await otp(page);
     await page.waitForURL(/\/onboarding/);
+    await page.getByLabel(/Notmade takes care of the courier/).check();
     await page.getByLabel("As a registered business").check();
     for (const [label, v] of [["Legal name", "Lahore Crafts"], ["Business / brand name", "Lahore Crafts"], ["Contact person", "Sana"], ["Mobile number", "03001234567"], ["City", "Lahore"], ["SECP or NTN number", "1234567-8"]]) await page.getByLabel(label, { exact: true }).fill(v);
     await page.getByLabel("Address", { exact: true }).fill("1 Mall Road");

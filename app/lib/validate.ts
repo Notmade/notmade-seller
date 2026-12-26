@@ -61,6 +61,7 @@ function common(f: DetailsInput, e: DetailsErrors) {
 
 function overseas(f: DetailsInput, e: DetailsErrors) {
   const docs = docsFor(f.business_country);
+  if (!f.default_fulfilment_mode) e.default_fulfilment_mode = "Choose how your products will reach the UAE.";
   const digits = (getCountry(f.business_country)?.dial ?? "").length + f.phone.replace(/\D/g, "").length;
   if (f.phone.replace(/\D/g, "").length < 5 || digits > 15) e.phone = "Enter your mobile number without the country code.";
   if (!f.business_type) e.business_type = "Tell us whether you are a registered business.";

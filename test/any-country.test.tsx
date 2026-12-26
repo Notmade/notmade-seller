@@ -92,7 +92,7 @@ describe("details", () => {
     saveChosenCountry("PK");
     const signup = vi.spyOn(api, "signup").mockRejectedValue(new ApiError(400, "stop here", {}));
     wrap(<OnboardingPage />);
-    expect(document.body.textContent).toContain("25% on every category");
+    expect(screen.getByRole("radiogroup", { name: /reach the UAE/ }).textContent).toMatch(/25%I take care of shipping and customs[\s\S]*35%Notmade takes care of the courier/);
     expect(document.getElementById("trade_licence_number")).toBeNull();
     common();
     save();
@@ -100,6 +100,10 @@ describe("details", () => {
     fireEvent.click(screen.getByLabelText(/As a registered business/));
     type("registration_number", "1234567-8");
     fireEvent.click(screen.getByLabelText("CNIC"));
+    save();
+    expect(signup).not.toHaveBeenCalled();
+    expect(screen.getByText("Choose how your products will reach the UAE.")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText(/Notmade takes care of the courier/));
     save();
     await waitFor(() => expect(signup).toHaveBeenCalled());
     expect(signup.mock.calls[0][0]).toMatchObject({ seller_country: "AE", business_country: "PK", business_type: "company", registration_number: "1234567-8", id_document_type: "national_id", phone: "+923001234567", default_fulfilment_mode: "notmade_ships" });
@@ -120,9 +124,10 @@ describe("details", () => {
     save();
     expect(screen.getByText(/Enter a valid PAN/)).toBeTruthy();
     type("tax_number", "abcde1234f");
+    fireEvent.click(screen.getByLabelText(/I take care of shipping and customs/));
     save();
     await waitFor(() => expect(signup).toHaveBeenCalled());
-    expect(signup.mock.calls[0][0]).toMatchObject({ seller_country: "AE", business_country: "IN", business_type: "individual", tax_number: "ABCDE1234F", registration_number: "" });
+    expect(signup.mock.calls[0][0]).toMatchObject({ seller_country: "AE", business_country: "IN", business_type: "individual", default_fulfilment_mode: "seller_ships", tax_number: "ABCDE1234F", registration_number: "" });
   });
 
   it("names the documents as the country does, and says who collects the fee without blocking", async () => {

@@ -66,11 +66,15 @@ export const SELLER_FAQ: FaqGroup[] = [
     items: [
       {
         q: "What does it cost to sell on NOTMADE?",
-        a: `In India: ${COMMISSION_STATEMENT_INDIA} There is no listing fee and no monthly fee. The commission is on the selling price of each delivered order, and your exact rate is in your agreement before you sign. In the UAE, NOTMADE takes a commission on the ${AED} selling price of each delivered order. ${uaeRateSentence()} Sellers based outside the UAE pay ${OVERSEAS_COMMISSION_PCT}% on every category.`,
+        a: `In India: ${COMMISSION_STATEMENT_INDIA} There is no listing fee and no monthly fee. The commission is on the selling price of each delivered order, and your exact rate is in your agreement before you sign. In the UAE, NOTMADE takes a commission on the ${AED} selling price of each delivered order. ${uaeRateSentence()}`,
+      },
+      {
+        q: "What commission do I pay if I am based outside the UAE?",
+        a: `${OVERSEAS_COMMISSION_PCT}% on every category when you take care of shipping and customs. You can also ask Notmade to arrange the courier: the rate for that is shown when you register, before you choose.`,
       },
       {
         q: "Is there a registration fee?",
-        a: `Registering to sell in the UAE costs USD ${REGISTRATION_FEE.usd}, paid once. USD ${REGISTRATION_FEE.adsUsd} of it is spent on ads for your products. Our team contacts you to collect it, and you can finish registering without waiting. There is no registration fee on the India store.`,
+        a: `Businesses registered in the UAE pay none. Sellers from any other country pay USD ${REGISTRATION_FEE.usd} once. USD ${REGISTRATION_FEE.adsUsd} of it is spent on ads for your products. Our team contacts you to collect it, and you can finish registering without waiting. There is no registration fee on the India store.`,
       },
       {
         q: "What is deducted from my payout?",

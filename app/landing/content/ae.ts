@@ -72,7 +72,7 @@ export const CHANNEL = {
 /** Commission by where the seller is based. The UAE rates by category are RATES. */
 export const COMMISSION_BY_BASE = {
   uae: { title: "Registered in the UAE", note: "By category" },
-  abroad: { title: "Registered outside the UAE", note: "One rate on every category", pct: OVERSEAS_COMMISSION_PCT },
+  abroad: { title: "Registered outside the UAE", note: "On every category, when you take care of shipping and customs. You choose how your goods reach the UAE when you register.", pct: OVERSEAS_COMMISSION_PCT },
 };
 
 export const FEE = {
@@ -83,7 +83,7 @@ export const FEE = {
     { usd: REGISTRATION_FEE.adsUsd, label: "Ads for your products" },
     { usd: REGISTRATION_FEE.usd - REGISTRATION_FEE.adsUsd, label: "Your registration" },
   ],
-  note: "Paid once. Our team contacts you to collect it, and you can finish registering without waiting.",
+  note: "Paid once. Our team contacts you to collect it, and you can finish registering without waiting. Sellers registered in the UAE pay no registration fee.",
 };
 
 const uae: PageContent = {
@@ -91,7 +91,7 @@ const uae: PageContent = {
   label: "UAE",
   meta: {
     title: "Sell Across the UAE with Notmade | Sellers From Any Country",
-    description: `Start selling across the UAE from anywhere in the world. Register with your own country's business papers, list at your own prices and get paid to your bank. USD ${REGISTRATION_FEE.usd} to register.`,
+    description: `Start selling across the UAE from anywhere in the world. Register with your own country's business papers, list at your own prices and get paid to your bank.`,
   },
   hero: {
     kicker: "",
@@ -139,9 +139,9 @@ const uae: PageContent = {
   faq: [
     { q: "Who can sell?", a: "Businesses and individual sellers from any country on the list. Businesses in the UAE need a valid trade licence." },
     { q: "What documents do I need?", a: "The registration papers your country issues, such as a certificate of incorporation, business licence or tax registration, and a passport or national ID. You see the exact list for your country when you register." },
-    { q: "What does it cost?", a: `USD ${REGISTRATION_FEE.usd} once, to register. After that, a commission on delivered orders: by category for businesses registered in the UAE, and ${OVERSEAS_COMMISSION_PCT}% on every category for sellers from any other country. Your rate is written in your agreement before you sign.` },
+    { q: "What does it cost?", a: `Businesses registered in the UAE pay no registration fee, and a commission by category on delivered orders. Sellers from any other country pay USD ${REGISTRATION_FEE.usd} once to register, then ${OVERSEAS_COMMISSION_PCT}% on delivered orders when they take care of shipping and customs. Your rate is written in your agreement before you sign.` },
     { q: `What happens to the USD ${REGISTRATION_FEE.usd}?`, a: `USD ${REGISTRATION_FEE.adsUsd} is spent on ads for your products. The rest covers your registration. Our team contacts you to collect it.` },
-    { q: "How do my products reach the UAE?", a: "Sellers outside the UAE bring their goods into the country, including shipping, customs and import VAT, before orders are handed over for delivery. The agreement sets this out." },
+    { q: "How do my products reach the UAE?", a: "You choose when you register. Take care of shipping and customs yourself, or have Notmade arrange the courier. The commission for each is shown there, and your choice is written in your agreement." },
     { q: "Who sets the price?", a: `You do, in ${AED}, in your seller panel.` },
     { q: "How am I paid?", a: `${SETTLEMENT_LINE} Payouts are in AED by bank transfer, to a UAE IBAN or to your account abroad by SWIFT.` },
     { q: "Who is the agreement with?", a: `${LEGAL_ENTITY}, under UAE terms. You can read it in full before you sign.` },

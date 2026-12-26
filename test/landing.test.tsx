@@ -154,6 +154,13 @@ describe("UAE page", () => {
     expect(section).toMatch(/in the UAE<\/h3><strong>Up to 17%/);
   });
 
+  it("quotes the 25% with what it covers, and leaves the courier rate to registration", () => {
+    expect(page).toMatch(/25%<\/strong><p>On every category, when you take care of shipping and customs/);
+    expect(page).not.toContain("35%");
+    expect(page).toContain("Sellers registered in the UAE pay no registration fee.");
+    expect(page).not.toMatch(/refund(ed|able)/i);
+  });
+
   it("positions the USD 35 registration fee and the USD 20 that goes into ads", () => {
     const section = page.split('id="fee"')[1].split("</section>")[0];
     expect(section.replace(/\u00a0/g, " ")).toContain("USD 35 to register. USD 20 of it goes into your ads.");
