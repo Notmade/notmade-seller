@@ -28,7 +28,7 @@ export function loadPublicRates(): Promise<PublicRates | null> {
   return getJson<PublicRates>("/seller/commission-rates");
 }
 
-export interface PublicRates { india_pct?: number | null; uae_local_pct?: number | null; uae_rate_card?: RateCard | null }
+export interface PublicRates { india_pct?: number | null; uae_local_pct?: number | null; overseas_pct?: number | null; uae_rate_card?: RateCard | null }
 
 /**
  * Applies the backend's general rate to the `standard` line only. Every other line stays as written in

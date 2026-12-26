@@ -91,14 +91,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <span style={{ color: "#CC0000" }}>MADE</span>
             </span>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <CountryBadge country={country} />
+              <CountryBadge country={country} basedIn={seller.business_country} />
               <NotificationsBell />
             </div>
           </div>
 
           <div style={{ padding: "28px 16px", maxWidth: 1180 }} className="lg:px-6 sp-page">
             <div className="hidden lg:flex" style={{ justifyContent: "flex-end", alignItems: "center", gap: 10, marginBottom: 4, marginTop: -12 }}>
-              <CountryBadge country={country} />
+              <CountryBadge country={country} basedIn={seller.business_country} />
               <NotificationsBell />
             </div>
             {seller.agreement?.resign_required && pathname !== "/dashboard/agreement" && (

@@ -609,7 +609,7 @@ body {
 .lg-logo-dark small { color: #777; }
 .lg-art-copy { position: relative; z-index: 1; }
 .lg-art-k { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #FF5A52; }
-.lg-art-h { font-family: var(--font-bebas), sans-serif; font-size: clamp(80px, 8vw, 132px); line-height: .86; margin-top: 16px; text-transform: uppercase; }
+.lg-art-h { max-width: 5.2em; font-family: var(--font-bebas), sans-serif; font-size: clamp(80px, 8vw, 132px); line-height: .86; margin-top: 16px; text-transform: uppercase; }
 .lg-art ul { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 10px; font-size: 16px; color: rgba(255,255,255,.75); }
 .lg-art ul b { color: #FFF; }
 .lg-art-foot { position: relative; z-index: 1; font-size: 12px; color: rgba(255,255,255,.5); }
@@ -991,3 +991,31 @@ a.sp-row:hover { background: #FAFAFA; }
 .sp-onb ol button, .sp-onb header button { min-height: 44px; }
 @media (max-width: 639px) { .sp-onb-email { display: none; } }
 @media (max-width: 399px) { .sp-onb-tag { display: none; } }
+
+/* ── Country picker: landing hero (dark), login and onboarding ── */
+.cp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cp-flag { flex: none; display: block; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+.cp-search { display: flex; align-items: center; gap: 10px; padding: 0 14px; border: 1.5px solid #DCDCDC; border-radius: 12px; background: #FFF; color: #5E5E5E; }
+.cp-search:focus-within { border-color: #0A0A0A; }
+.cp-search svg { flex: none; }
+.cp-search input { flex: 1; min-width: 0; height: 50px; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: #0A0A0A; }
+.cp-search input::-webkit-search-cancel-button { display: none; }
+.cp-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(44px, 11%), 1fr)); gap: 4px 0; margin-top: 12px; }
+.cp-quick button { display: grid; place-items: center; height: 44px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; }
+.cp-quick .cp-flag { width: 100%; max-width: 36px; height: auto; }
+.cp-quick button:hover { background: #F1F1F1; }
+.cp-list { list-style: none; margin: 10px 0 0; padding: 0; height: 292px; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid #E7E7E7; }
+.cp-list button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 8px 10px; border: 0; border-bottom: 1px solid #EFEFEF; background: transparent; color: #0A0A0A; font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
+.cp-list button:hover { background: #F6F6F6; }
+.cp button:focus-visible { outline: 2px solid #CC0000; outline-offset: -2px; }
+.cp-none { padding: 18px 10px; font-size: 15px; color: #5E5E5E; }
+.cp-count { margin-top: 10px; font-size: 13px; color: #6B6B6B; }
+.cp-dark .cp-search { background: #FFF; border-color: #FFF; }
+.cp-dark .cp-quick button:hover, .cp-dark .cp-list button:hover { background: rgba(255,255,255,.1); }
+.cp-dark .cp-list { border-color: rgba(255,255,255,.16); scrollbar-color: rgba(255,255,255,.35) transparent; }
+.cp-dark .cp-list button { color: #FFF; border-color: rgba(255,255,255,.09); }
+.cp-dark .cp-none, .cp-dark .cp-count { color: rgba(255,255,255,.65); }
+.cp-dark button:focus-visible { outline-color: #FFF; }
+.lg-picker { margin-top: 22px; }
+.lg-pill:has(button) { padding: 0 6px 0 12px; }
+.lg-pill button { min-height: 44px; min-width: 44px; margin-left: 2px; padding: 0 6px; border: 0; background: none; font: inherit; font-weight: 700; color: #C00500; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }

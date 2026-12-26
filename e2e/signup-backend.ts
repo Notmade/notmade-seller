@@ -55,7 +55,7 @@ export interface SignupState {
 }
 
 const countryOf = (s: SignupState): Country => (s.seller?.seller_country === "AE" ? "AE" : "IN");
-const required = (s: SignupState) => (countryOf(s) === "AE"
+const required = (s: SignupState) => (s.seller?.business_country && s.seller.business_country !== "AE" ? ["business_registration", String(s.seller.id_document_type)] : countryOf(s) === "AE"
   ? ["trade_licence", s.seller?.uae_id_type === "passport" ? "passport" : "emirates_id_front"]
   : s.seller?.gst_registered ? ["gst_certificate"] : ["pan_card", "aadhaar_front"]);
 
@@ -64,7 +64,7 @@ function onboarding(s: SignupState) {
   const missing = required(s).filter((d) => !s.uploaded.includes(d));
   const next = status === "approved" ? "done" : missing.length ? "documents" : !s.signedAt ? "agreement" : "review";
   return { onboarding_status: status, next_step: next, missing_fields: [], required_documents: required(s), uploaded_documents: s.uploaded, missing_documents: missing,
-    bank_details_complete: !!s.bank, agreement_signed: !!s.signedAt, agreement_signed_at: s.signedAt, seller_country: countryOf(s) };
+    registration_fee_status: countryOf(s) === "AE" ? "pending" : null, bank_details_complete: !!s.bank, agreement_signed: !!s.signedAt, agreement_signed_at: s.signedAt, seller_country: countryOf(s) };
 }
 
 function bankView(s: SignupState) {

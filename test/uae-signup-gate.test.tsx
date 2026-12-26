@@ -31,7 +31,7 @@ function renderOnboarding(countries: string[]) {
   return render(<SignupCountriesProvider countries={countries}><OnboardingPage /></SignupCountriesProvider>);
 }
 
-const pickUae = () => fireEvent.click(screen.getByRole("button", { name: /UAE/ }));
+const pickUae = () => fireEvent.click(screen.getByRole("button", { name: "Start with United Arab Emirates" }));
 
 const submitEmail = () => {
   fireEvent.change(screen.getByLabelText("Work email"), { target: { value: "new@brand.ae" } });
@@ -59,7 +59,7 @@ describe("login", () => {
     const send = vi.spyOn(api, "sendOtp");
     renderLogin(closed, "market=ae&apply=1");
     expect(screen.getByRole("heading", { name: "Registrations opening soon" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Leave your email" }).getAttribute("href")).toBe("/uae#start");
+    expect(screen.getByRole("link", { name: "Leave your email" }).getAttribute("href")).toBe("/#start");
     expect(screen.getByRole("link", { name: "care@notmade.in" })).toBeTruthy();
     expect(screen.queryByLabelText("Work email")).toBeNull();
     expect(send).not.toHaveBeenCalled();
@@ -87,6 +87,7 @@ describe("login", () => {
       return {} as never;
     });
     renderLogin(open, "market=ae&apply=1");
+    pickUae();
     submitEmail();
     await waitFor(() => expect(send).toHaveBeenCalledWith("new@brand.ae", "signup"));
     cleanup();
@@ -101,7 +102,6 @@ describe("onboarding", () => {
   it("offers a new seller only the waitlist for the UAE while closed", () => {
     const signup = vi.spyOn(api, "signup");
     renderOnboarding(closed);
-    expect(screen.getByRole("button", { name: /UAE/ }).textContent).toContain("Registrations opening soon");
     pickUae();
     expect(screen.getByText("Seller registration is not open here yet.")).toBeTruthy();
     expect(document.getElementById("trade_licence_number")).toBeNull();

@@ -4,6 +4,7 @@
 import { uaeRateSentence } from "../landing/content/faq";
 import { getMarket } from "@/src/config/markets";
 import { AED, INR } from "./currency";
+import { OVERSEAS_COMMISSION_PCT, REGISTRATION_FEE } from "./open-terms";
 import { getPage, PUBLIC_PAGES, type PageKey } from "./public-pages";
 import { absoluteUrl } from "./seo";
 import {
@@ -24,10 +25,12 @@ export function buildLlmsTxt(): string {
 
   return `# NOTMADE Seller
 
-> NOTMADE is a fashion and lifestyle marketplace with an India store (${MAIN_SITE_URL}) and a UAE store (${UAE_SITE_URL}). seller.notmade.in is where businesses in India and the UAE sign up to sell on it, sign their seller agreement and run orders and payouts from one seller panel. Sellers set their own prices; NOTMADE takes a commission on each delivered order.
+> NOTMADE is a fashion and lifestyle marketplace with an India store (${MAIN_SITE_URL}) and a UAE store (${UAE_SITE_URL}). seller.notmade.in is where sellers from any country register to sell across the UAE, sign their seller agreement and run orders and payouts from one seller panel. Sellers set their own prices; NOTMADE takes a commission on each delivered order.
 
 ## Who can sell
 - India: businesses based in India, with or without GST registration. Documents: GSTIN and GST certificate if GST registered, otherwise PAN card and Aadhaar; plus a bank account in the business name. Products are sold on ${MAIN_SITE_URL} in ${INR}.
+- UAE store, sellers based in any other country: businesses and individuals. Documents: the registration papers issued in their country, and a passport or national ID. Products are sold on ${UAE_SITE_URL} in ${AED}, at ${OVERSEAS_COMMISSION_PCT}% commission on every category, and paid to their own bank account by SWIFT.
+- Registering to sell in the UAE costs USD ${REGISTRATION_FEE.usd} once. USD ${REGISTRATION_FEE.adsUsd} of it is spent on ads for the seller's products.
 - UAE: businesses established in the UAE with a valid trade licence. Documents: trade licence, Emirates ID or passport, TRN if VAT registered, and a UAE bank IBAN. Products are sold on ${UAE_SITE_URL} in ${AED}.
 - Products must be genuine, accurately described and legally compliant in the country of sale. In India at least ${MIN_PRODUCTS} products are needed to go live.
 

@@ -3,6 +3,8 @@
 
 import type { SellerCountryCode } from "./currency";
 import type { FulfilmentMode } from "./rate-card";
+import { docsFor, needsPan, type BusinessType } from "./country-docs";
+import { getCountry } from "./countries";
 
 const IN_MOBILE = /^[6-9]\d{9}$/;
 const IN_PINCODE = /^[1-9]\d{5}$/;
@@ -40,7 +42,12 @@ export interface DetailsInput {
   emirate: string; trade_licence_number: string; trn: string; uae_id_type: "" | "emirates_id" | "passport";
   emirates_id_number: string; iban: string;
   default_fulfilment_mode: "" | FulfilmentMode;
+  /** ISO code. Set and not AE: a seller based outside the UAE. */
+  business_country: string; business_type: "" | BusinessType; registration_number: string; tax_number: string;
+  id_document_type: "" | "passport" | "national_id";
 }
+
+export const isOverseas = (f: { business_country?: string | null }) => !!f.business_country && f.business_country !== "AE";
 
 export type DetailsErrors = Partial<Record<keyof DetailsInput, string>>;
 
@@ -50,6 +57,19 @@ function common(f: DetailsInput, e: DetailsErrors) {
   if (f.contact_name.trim().length < 2) e.contact_name = "Enter a contact person.";
   if (f.address_line.trim().length < 2) e.address_line = "Enter your address.";
   if (f.city.trim().length < 2) e.city = "Enter your city.";
+}
+
+function overseas(f: DetailsInput, e: DetailsErrors) {
+  const docs = docsFor(f.business_country);
+  const digits = (getCountry(f.business_country)?.dial ?? "").length + f.phone.replace(/\D/g, "").length;
+  if (f.phone.replace(/\D/g, "").length < 5 || digits > 15) e.phone = "Enter your mobile number without the country code.";
+  if (!f.business_type) e.business_type = "Tell us whether you are a registered business.";
+  if (f.business_type === "company") {
+    const n = f.registration_number.trim().toUpperCase();
+    if (f.business_country === "IN" ? !GSTIN.test(n) : n.length < 3) e.registration_number = f.business_country === "IN" ? "Enter a valid 15-character GSTIN." : `Enter your ${docs.registrationNumber}.`;
+  }
+  if (needsPan(f.business_country, f.business_type) && !PAN.test(f.tax_number.trim().toUpperCase())) e.tax_number = "Enter a valid PAN, e.g. ABCDE1234F.";
+  if (!f.id_document_type) e.id_document_type = "Choose an identity document.";
 }
 
 /** Field → message for everything wrong with the form. Empty object means it can be sent. */
@@ -71,6 +91,7 @@ export function validateDetails(country: SellerCountryCode, f: DetailsInput): De
     }
     return e;
   }
+  if (isOverseas(f)) { overseas(f, e); return e; }
   if (!AE_MOBILE.test(f.phone)) e.phone = "Enter a UAE mobile number, 9 digits starting with 5.";
   if (!f.emirate) e.emirate = "Select your emirate.";
   if (!TRADE_LICENCE.test(f.trade_licence_number.trim())) e.trade_licence_number = "Enter your trade licence number.";
@@ -84,12 +105,19 @@ export function validateDetails(country: SellerCountryCode, f: DetailsInput): De
 const BANK_ACCOUNT = /^\d{9,18}$/;
 const IFSC = /^[A-Z]{4}0[A-Z0-9]{6}$/;
 
-export interface BankInput { account_holder_name: string; bank_name: string; account_number: string; ifsc: string; iban: string }
+export interface BankInput { account_holder_name: string; bank_name: string; account_number: string; ifsc: string; iban: string; swift?: string }
 export type BankErrors = Partial<Record<keyof BankInput, string>>;
 
 /** Same rules as PUT /seller/bank-details. */
-export function validateBank(country: SellerCountryCode, f: BankInput): BankErrors {
+export function validateBank(country: SellerCountryCode, f: BankInput, abroad = false): BankErrors {
   const e: BankErrors = {};
+  if (abroad) {
+    if (f.account_holder_name.trim().length < 2) e.account_holder_name = "Enter the account holder name.";
+    if (f.bank_name.trim().length < 2) e.bank_name = "Enter your bank's name.";
+    if (!/^[A-Z0-9]{5,34}$/.test(f.account_number.replace(/[\s-]/g, "").toUpperCase())) e.account_number = "Enter your account number or IBAN.";
+    if (!/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test((f.swift ?? "").replace(/\s/g, "").toUpperCase())) e.swift = "Enter the 8 or 11 character SWIFT code of your bank.";
+    return e;
+  }
   if (country === "AE") {
     if (!ibanValid(f.iban)) e.iban = "Enter a valid UAE IBAN: AE followed by 21 digits.";
     return e;

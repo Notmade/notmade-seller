@@ -32,7 +32,11 @@ export function organizationLd({ legalName, url, country }: { legalName: string;
 }
 
 /** The landing page itself: what is offered, to whom, in which country. */
-export function webPageLd({ name, description, path, country }: { name: string; description: string; path: string; country: "IN" | "AE" }) {
+export function webPageLd({ name, description, path, country, anywhere = false }: {
+  name: string; description: string; path: string; country: "IN" | "AE";
+  /** For sellers in every country, so no audience area is given. */
+  anywhere?: boolean;
+}) {
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -40,7 +44,7 @@ export function webPageLd({ name, description, path, country }: { name: string; 
     description,
     url: `${SITE_URL}${path === "/" ? "" : path}`,
     inLanguage: country === "AE" ? "en-AE" : "en-IN",
-    audience: { "@type": "BusinessAudience", geographicArea: { "@type": "Country", name: country === "AE" ? "United Arab Emirates" : "India" } },
+    audience: { "@type": "BusinessAudience", ...(anywhere ? {} : { geographicArea: { "@type": "Country", name: country === "AE" ? "United Arab Emirates" : "India" } }) },
   };
 }
 

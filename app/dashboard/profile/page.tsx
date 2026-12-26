@@ -7,6 +7,8 @@ import { useDashboardSeller, useSellerCurrency } from "../seller-context";
 import { CountryBadge } from "../../components/market";
 import { BankDetailsCard } from "../../components/BankDetails";
 import { rateCardLines } from "../../lib/rate-card";
+import { countryDocLabel, docsFor } from "../../lib/country-docs";
+import { isOverseas } from "../../lib/validate";
 import { Alert, Button, Card, PageHeader, RED, Skeleton } from "../../components/portal-ui";
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
@@ -22,6 +24,8 @@ export default function ProfilePage() {
   const seller = useDashboardSeller();
   const { country } = useSellerCurrency();
   const uaeBased = country === "AE";
+  const abroad = uaeBased && isOverseas(seller);
+  const homeDocs = docsFor(seller.business_country);
   const agreement = seller.agreement;
   const commission = seller.commission;
   const pct = (n: number | null | undefined) => (n == null ? null : `${n}%`);
@@ -63,16 +67,21 @@ export default function ProfilePage() {
             <Row label="Legal name" value={seller.legal_name} />
             <Row label="Contact person" value={seller.contact_name} />
             <Row label="Email" value={seller.email} />
-            <Row label="Country and currency" value={<CountryBadge country={country} />} />
+            <Row label="Country and currency" value={<CountryBadge country={country} basedIn={seller.business_country} />} />
             <Row label="Mobile" value={seller.phone && (uaeBased ? seller.phone : `+91 ${seller.phone}`)} />
-            <Row label={uaeBased ? "Business address" : "Pickup address"} value={[seller.address_line, seller.city, uaeBased ? seller.emirate : seller.state, seller.pincode].filter(Boolean).join(", ")} />
+            <Row label={uaeBased ? "Business address" : "Pickup address"} value={[seller.address_line, seller.city, uaeBased && !abroad ? seller.emirate : seller.state, seller.pincode].filter(Boolean).join(", ")} />
           </dl>
         </Card>
 
         <Card>
           <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 6 }}>Tax, pricing & agreement</h2>
           <dl style={{ margin: 0 }}>
-            {uaeBased ? <>
+            {abroad ? <>
+              <Row label="Seller type" value={seller.business_type === "individual" ? "Individual" : "Registered business"} />
+              {seller.registration_number && <Row label={homeDocs.registrationNumber} value={seller.registration_number} />}
+              {seller.tax_number && <Row label={homeDocs.tax} value={seller.tax_number} />}
+              <Row label="ID document" value={seller.id_document_type === "passport" ? "Passport" : homeDocs.nationalId} />
+            </> : uaeBased ? <>
               <Row label="Trade licence" value={seller.trade_licence_number} />
               <Row label="TRN" value={seller.trn || "Not VAT registered"} />
               <Row label="ID document" value={seller.uae_id_type === "passport" ? "Passport" : seller.emirates_id_last4 && `Emirates ID •••• ${seller.emirates_id_last4}`} />
@@ -112,7 +121,7 @@ export default function ProfilePage() {
             <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
               {docs.map(d => (
                 <li key={d.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "9px 0", borderBottom: "1px solid #F3F3F3", fontSize: 14 }}>
-                  <span style={{ color: "#111111" }}>{DOC_LABELS[d.doc_type] ?? d.doc_type}</span>
+                  <span style={{ color: "#111111" }}>{countryDocLabel(d.doc_type, seller.business_country) ?? DOC_LABELS[d.doc_type] ?? d.doc_type}</span>
                   <span style={{ color: "#888888", fontSize: 13 }}>{fmtDate(d.created_at)}</span>
                 </li>
               ))}

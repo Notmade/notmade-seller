@@ -18,9 +18,10 @@ export function PayoutBlockedNotice({ country }: { country: SellerCountryCode })
   );
 }
 
-const EMPTY: BankInput = { account_holder_name: "", bank_name: "", account_number: "", ifsc: "", iban: "" };
+const EMPTY: BankInput = { account_holder_name: "", bank_name: "", account_number: "", ifsc: "", iban: "", swift: "" };
 
-function requestBody(country: SellerCountryCode, f: BankInput): BankDetailsBody {
+function requestBody(country: SellerCountryCode, f: BankInput, abroad: boolean): BankDetailsBody {
+  if (abroad) return { account_holder_name: f.account_holder_name.trim(), bank_name: f.bank_name.trim(), account_number: f.account_number.replace(/[\s-]/g, "").toUpperCase(), swift: (f.swift ?? "").replace(/\s/g, "").toUpperCase() };
   const shared = { account_holder_name: f.account_holder_name.trim(), bank_name: f.bank_name.trim() || undefined };
   if (country === "AE") return { ...shared, account_holder_name: shared.account_holder_name || undefined, iban: f.iban.replace(/\s+/g, "").toUpperCase() };
   return { ...shared, account_number: f.account_number.replace(/[\s-]/g, ""), ifsc: f.ifsc.trim().toUpperCase() };
@@ -31,6 +32,8 @@ export function BankDetailsCard({ country }: { country: SellerCountryCode }) {
   const uae = country === "AE";
   const [details, setDetails] = useState<BankDetails | null>(null);
   const [loadError, setLoadError] = useState("");
+  // Only the backend says where the seller is based
+  const abroad = !!details?.overseas;
   const [editing, setEditing] = useState(false);
   const [f, setF] = useState<BankInput>(EMPTY);
   const [errors, setErrors] = useState<BankErrors>({});
@@ -49,12 +52,12 @@ export function BankDetailsCard({ country }: { country: SellerCountryCode }) {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const problems = validateBank(country, f);
+    const problems = validateBank(country, f, abroad);
     setErrors(problems); setError("");
     if (Object.keys(problems).length) return;
     setSaving(true);
     try {
-      setDetails(await api.saveBankDetails(requestBody(country, f)));
+      setDetails(await api.saveBankDetails(requestBody(country, f, abroad)));
       setEditing(false); setSaved(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save bank details");
@@ -75,7 +78,16 @@ export function BankDetailsCard({ country }: { country: SellerCountryCode }) {
 
       {loadError ? <Alert>{loadError}</Alert> : !details ? <Skeleton height={60} /> : editing ? (
         <form onSubmit={submit} noValidate style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          {uae ? (
+          {abroad ? (
+            <>
+              <Field label="Account number or IBAN" htmlFor="bank-account" error={errors.account_number}>
+                <input id="bank-account" className="field-input" value={f.account_number} maxLength={42} autoComplete="off" style={{ textTransform: "uppercase" }} onChange={set("account_number")} />
+              </Field>
+              <Field label="SWIFT code" htmlFor="bank-swift" error={errors.swift} hint="8 or 11 characters. Your bank can tell you, or see your statement.">
+                <input id="bank-swift" className="field-input" value={f.swift} maxLength={14} autoComplete="off" style={{ textTransform: "uppercase" }} onChange={set("swift")} />
+              </Field>
+            </>
+          ) : uae ? (
             <Field label="IBAN" htmlFor="bank-iban" error={errors.iban} hint="UAE IBAN for settlements, e.g. AE07 0331 2345 6789 0123 456">
               <input id="bank-iban" className="field-input" value={f.iban} maxLength={34} autoComplete="off" style={{ textTransform: "uppercase" }} onChange={set("iban")} />
             </Field>
@@ -89,10 +101,10 @@ export function BankDetailsCard({ country }: { country: SellerCountryCode }) {
               </Field>
             </>
           )}
-          <Field label={uae ? "Account holder name (optional)" : "Account holder name"} htmlFor="bank-holder" error={errors.account_holder_name}>
+          <Field label={uae && !abroad ? "Account holder name (optional)" : "Account holder name"} htmlFor="bank-holder" error={errors.account_holder_name}>
             <input id="bank-holder" className="field-input" value={f.account_holder_name} maxLength={200} autoComplete="off" onChange={set("account_holder_name")} />
           </Field>
-          <Field label="Bank name (optional)" htmlFor="bank-name">
+          <Field label={abroad ? "Bank name" : "Bank name (optional)"} htmlFor="bank-name" error={errors.bank_name}>
             <input id="bank-name" className="field-input" value={f.bank_name} maxLength={200} autoComplete="off" onChange={set("bank_name")} />
           </Field>
           {error && <Alert>{error}</Alert>}
@@ -106,7 +118,7 @@ export function BankDetailsCard({ country }: { country: SellerCountryCode }) {
           {saved && <div style={{ marginBottom: 10 }}><Alert kind="success">Bank details saved.</Alert></div>}
           <dl style={{ margin: 0, fontSize: 14, display: "grid", gridTemplateColumns: "minmax(0, 150px) minmax(0, 1fr)", gap: "6px 12px" }}>
             {([
-              ...(uae ? [["IBAN", details.bank.iban]] : [["Account number", details.bank.account_number], ["IFSC", details.bank.ifsc]]),
+              ...(abroad ? [["Account number", details.bank.account_number], ["SWIFT", details.bank.swift]] : uae ? [["IBAN", details.bank.iban]] : [["Account number", details.bank.account_number], ["IFSC", details.bank.ifsc]]),
               ["Account holder", details.bank.account_holder_name], ["Bank", details.bank.bank_name],
             ] as [string, string | null | undefined][]).filter(([, v]) => v).map(([k, v]) => (
               <div key={k} style={{ display: "contents" }}><dt style={{ color: "#888888" }}>{k}</dt><dd style={{ margin: 0, wordBreak: "break-word" }}>{v}</dd></div>
@@ -115,7 +127,7 @@ export function BankDetailsCard({ country }: { country: SellerCountryCode }) {
           <p style={{ fontSize: 12, color: "#AAAAAA", marginTop: 10 }}>We email you whenever these change. Your signed agreement keeps the details it was signed with.</p>
         </>
       ) : (
-        <p style={{ fontSize: 14, color: "#888888" }}>No bank details saved yet. {uae ? "Add your IBAN" : "Add your bank account"} so NOTMADE can pay your settlements.</p>
+        <p style={{ fontSize: 14, color: "#888888" }}>No bank details saved yet. {uae && !abroad ? "Add your IBAN" : "Add your bank account"} so NOTMADE can pay your settlements.</p>
       )}
     </Card>
   );

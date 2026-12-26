@@ -137,6 +137,12 @@ export interface Seller {
   emirates_id_last4?: string | null;
   emirate?: string | null;
   iban?: string | null;
+  /** Where the seller is based (ISO code). A seller outside the UAE sells on the UAE store like any other. Absent on older accounts. */
+  business_country?: string | null;
+  business_type?: "company" | "individual" | null;
+  registration_number?: string | null;
+  tax_number?: string | null;
+  id_document_type?: "passport" | "national_id" | null;
   /** Who ships this UAE seller's phones and laptops. Locked once they sign. */
   default_fulfilment_mode?: FulfilmentMode | null;
   /** Saved low-stock alert level. Absent until the backend stores it. */
@@ -160,7 +166,8 @@ export interface VerifyOtpResponse {
 
 export type DocType =
   | "gst_certificate" | "aadhaar_front" | "aadhaar_back" | "pan_card"
-  | "trade_licence" | "emirates_id_front" | "emirates_id_back" | "passport" | "logo";
+  | "trade_licence" | "emirates_id_front" | "emirates_id_back" | "passport" | "logo"
+  | "business_registration" | "national_id";
 
 export interface SellerDocument {
   id: string;
@@ -181,6 +188,8 @@ export interface OnboardingState {
   agreement_signed_at: string | null;
   seller_country?: SellerCountry;
   bank_details_complete?: boolean;
+  /** The registration fee, for the note on screen. It never holds a step back. */
+  registration_fee_status?: "pending" | "paid" | null;
 }
 
 export interface Agreement {
@@ -232,12 +241,15 @@ export interface SignedAgreement {
 export interface BankDetails {
   country: SellerCountry;
   complete: boolean;
-  bank: { account_holder_name: string | null; bank_name: string | null; iban?: string | null; account_number?: string | null; ifsc?: string | null };
+  /** Based outside the UAE: paid to a foreign account by SWIFT. */
+  overseas?: boolean;
+  bank: { account_holder_name: string | null; bank_name: string | null; iban?: string | null; account_number?: string | null; ifsc?: string | null; swift?: string | null };
 }
 
 export type BankDetailsBody =
   | { account_holder_name: string; account_number: string; ifsc: string; bank_name?: string }
-  | { iban: string; account_holder_name?: string; bank_name?: string };
+  | { iban: string; account_holder_name?: string; bank_name?: string }
+  | { account_holder_name: string; bank_name: string; account_number: string; swift: string };
 
 export interface Category {
   id: string; name: string; slug: string;
@@ -775,6 +787,8 @@ export const DOC_LABELS: Record<DocType, string> = {
   emirates_id_front: "Emirates ID (front)",
   emirates_id_back: "Emirates ID (back)",
   passport: "Passport",
+  business_registration: "Business registration",
+  national_id: "National ID",
   logo: "Brand logo",
 };
 

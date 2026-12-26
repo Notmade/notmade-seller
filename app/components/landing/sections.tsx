@@ -29,15 +29,17 @@ export function Page({ content, sections, footerLinks, primary, ld, children, sh
   );
 }
 
-export function Hero({ code, hero, rates, primary, secondary }: {
+export function Hero({ code, hero, rates, primary, secondary, children }: {
   /** Left out on a page that is about neither country in particular — no India/UAE line shows. */
   code?: PageContent["code"]; hero: PageContent["hero"]; rates: RateRow[]; primary: Cta; secondary: Cta;
+  /** Takes the place of the rate cards beside the headline. */
+  children?: React.ReactNode;
 }) {
   return (
     <section className="n-hero" id="top">
       <div className="n-wrap n-hero-grid">
         <div>
-          <p className="n-kicker nh">{hero.kicker}</p>
+          {hero.kicker && <p className="n-kicker nh">{hero.kicker}</p>}
           <h1 className="n-h1 nh">
             {hero.headline.map((line, i) => <span key={line} className={i === hero.headline.length - 1 ? "red" : ""}>{line}</span>)}
           </h1>
@@ -57,7 +59,7 @@ export function Hero({ code, hero, rates, primary, secondary }: {
             </p>
           )}
         </div>
-        <RateStack rates={rates} />
+        {children ?? <RateStack rates={rates} />}
       </div>
     </section>
   );
@@ -141,10 +143,10 @@ export function RateTiles({ rates }: { rates: RateRow[] }) {
   );
 }
 
-export function Heading({ id, eyebrow, title, sub }: { id: string; eyebrow: string; title: string; sub?: string }) {
+export function Heading({ id, eyebrow, title, sub }: { id: string; eyebrow?: string; title: string; sub?: string }) {
   return (
     <>
-      <p className="n-eyebrow nr">{eyebrow}</p>
+      {eyebrow && <p className="n-eyebrow nr">{eyebrow}</p>}
       <h2 id={id} className="n-h2 nr">{title}</h2>
       {sub && <p className="n-sub nr">{sub}</p>}
     </>

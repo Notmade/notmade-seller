@@ -1,3 +1,4 @@
+import { OVERSEAS_COMMISSION_PCT, REGISTRATION_FEE } from "../lib/open-terms";
 import PublicPage, { Section } from "../components/public/PublicPage";
 import { Calculator } from "../components/landing/parts";
 import { uaeRateSentence } from "../landing/content/faq";
@@ -19,12 +20,12 @@ const ROWS: { label: string; india: string; uae: string }[] = [
   {
     label: "Commission",
     india: `${COMMISSION_STATEMENT_INDIA} The commission is on the selling price, inclusive of applicable taxes, of each confirmed and delivered order. Your exact rate is in your agreement before you sign.`,
-    uae: `A commission on the ${AED} selling price of each confirmed and delivered order. ${uaeRateSentence()}`,
+    uae: `A commission on the ${AED} selling price of each confirmed and delivered order. ${uaeRateSentence()} Sellers based outside the UAE pay ${OVERSEAS_COMMISSION_PCT}% on every category.`,
   },
   {
     label: "Other fees",
     india: "No listing fee, no setup fee and no monthly subscription.",
-    uae: "Any fees beyond commission are shared during onboarding.",
+    uae: `USD ${REGISTRATION_FEE.usd} once, to register. USD ${REGISTRATION_FEE.adsUsd} of it is spent on ads for your products.`,
   },
   {
     label: "Selling price",
@@ -44,7 +45,7 @@ const ROWS: { label: string; india: string; uae: string }[] = [
   {
     label: "Where it is paid",
     india: "By bank transfer to the bank account registered on your seller profile.",
-    uae: "By bank transfer to the UAE IBAN on your seller profile, in the settlement currency agreed with you.",
+    uae: "By bank transfer to the UAE IBAN on your seller profile, or to your own bank account by SWIFT if you are based outside the UAE, in the settlement currency agreed with you.",
   },
   {
     label: "Statements",

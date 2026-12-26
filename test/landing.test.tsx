@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { COUNTRIES } from "@/app/lib/countries";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import IndiaLanding from "@/app/components/landing/IndiaLanding";
@@ -135,17 +136,32 @@ describe("UAE page", () => {
     expect(page).toContain('<p class="n-foot-copy">HOUSE OF NOTMADE STUDIO FZE LLC</p>');
   });
 
-  it("names nothing from the other country outside the switcher", () => {
-    expect(withoutSwitcher(page)).not.toMatch(/\bIndia|\bINR\b|₹|rupee|Private Limited|Delhi|\bGST|Aadhaar|\bPAN\b|\+91|\bCIN\b/i);
+  it("speaks to sellers from any country, and quotes no India store term", () => {
+    expect(page).toContain("anywhere in the world");
+    expect(page).not.toMatch(/\bINR\b|₹|rupee|Private Limited|Delhi|\bGST|Aadhaar|\bPAN\b|\+91|\bCIN\b|for UAE brands/i);
     expect(JSON.stringify(uae)).not.toMatch(/India|\bINR\b|\bGST\b/);
   });
 
-  it("does not make a selling-across-countries claim", () => {
-    expect(page).not.toMatch(/45%|cross[- ]?border|across countries|international/i);
+  it("lets a seller pick any country, with its flag, before anything else", () => {
+    for (const c of ["/flags/in.svg", "/flags/ae.svg", "/flags/zw.svg", "Pakistan", "Brazil", "United Arab Emirates"]) expect(page).toContain(c);
+    expect(COUNTRIES.length).toBeGreaterThan(235);
+    for (const c of COUNTRIES) expect(existsSync(`public/flags/${c.code.toLowerCase()}.svg`), c.code).toBe(true);
+  });
+
+  it("states both commissions by where the seller is registered", () => {
+    const section = page.split('id="commission"')[1].split("</section>")[0];
+    expect(section).toMatch(/outside the UAE<\/h3><strong>25%/);
+    expect(section).toMatch(/in the UAE<\/h3><strong>Up to 17%/);
+  });
+
+  it("positions the USD 35 registration fee and the USD 20 that goes into ads", () => {
+    const section = page.split('id="fee"')[1].split("</section>")[0];
+    expect(section).toContain("USD 35 to register. USD 20 of it goes into your ads.");
+    expect(section).toMatch(/USD 20<\/strong><span>Ads for your products[\s\S]*USD 15<\/strong>/);
   });
 
   it("has four registration steps", () => {
-    expect(uae.steps.items.map((s) => s.title)).toEqual(["Choose your country", "Verify your email", "Sign the agreement", "Add products and bank details"]);
+    expect(uae.steps.items.map((s) => s.title)).toEqual(["Choose your country", "Verify your email", "Add your documents", "Sign and start listing"]);
     expect(page.match(/class="n-step nr"/g)).toHaveLength(4);
   });
 
@@ -225,8 +241,8 @@ describe("UAE payment options", () => {
 describe("rates", () => {
   it("shows both phones and laptops rates on /uae, and nothing new for India", () => {
     const html = renderToStaticMarkup(<UaeLanding payments={LIVE_CONFIG} signupOpen />);
-    expect(html).toContain("<strong>12%</strong><span>Mobile phones and laptops, you ship</span>");
-    expect(html).toContain("<strong>13.5%</strong><span>Mobile phones and laptops, NOTMADE ships</span>");
+    expect(html).toContain("<dt>Mobile phones and laptops, you ship</dt><dd>12%</dd>");
+    expect(html).toContain("<dt>Mobile phones and laptops, Notmade ships</dt><dd>13.5%</dd>");
     expect(renderToStaticMarkup(<IndiaLanding />)).not.toContain("13.5%");
   });
 

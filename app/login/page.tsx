@@ -4,9 +4,10 @@ import { Suspense, useEffect, useRef, useState, type ClipboardEvent, type FormEv
 import { useRouter, useSearchParams } from "next/navigation";
 import { api, ApiError, clearSession, rememberPendingShopifyShop, setToken } from "../lib/seller-api";
 import { CONTACT_EMAIL, LEGAL_ENTITY_INDIA, LEGAL_ENTITY_UAE, UAE_SUPPORT_EMAIL } from "../lib/seller-config";
-import { formatMoney } from "../lib/currency";
-import { Flag, MarketSwitcher, useMarket, useSignupOpen } from "../components/market";
-import { MARKETS } from "@/src/config/markets";
+import { INDIA_STORE, getCountry, saveChosenCountry } from "../lib/countries";
+import CountryPicker, { CountryFlag } from "../components/CountryPicker";
+import { useSignupOpen, writeMarketCookie } from "../components/market";
+import { getMarket } from "@/src/config/markets";
 
 type Step = "email" | "otp";
 type Purpose = "login" | "signup";
@@ -69,15 +70,22 @@ function OtpBoxes({ value, onChange, onComplete, disabled, invalid }: {
 }
 
 function Login() {
-  const [market, setMarket] = useMarket();
   const signupOpen = useSignupOpen();
   const router = useRouter();
   const params = useSearchParams();
   const applying = params.get("apply") === "1";
-  const registrationOpen = signupOpen(market);
-  const home = market.code === "ae" ? "/uae" : "/";
+  // The India store has its own link and terms. Everyone else, from any country, registers to sell in the UAE.
+  const market = params.get("market");
+  const indiaStore = market === "in";
+  const registrationOpen = signupOpen(getMarket(indiaStore ? "in" : "ae")) || (!market && !applying && signupOpen(getMarket("in")));
   // New sellers say where their business is before anything else
-  const [countryPicked, setCountryPicked] = useState(!applying || !!params.get("market"));
+  const [from, setFrom] = useState(() => getCountry(params.get("from"))?.code ?? "");
+  const needsCountry = applying && !indiaStore && !from;
+  useEffect(() => {
+    if (!applying) return;
+    if (indiaStore) { saveChosenCountry(INDIA_STORE); writeMarketCookie("in"); }
+    else if (from) { saveChosenCountry(from); writeMarketCookie("ae"); }
+  }, [applying, indiaStore, from]);
   const [step, setStep] = useState<Step>("email");
   const [purpose, setPurpose] = useState<Purpose>(applying ? "signup" : "login");
   const [email, setEmail] = useState(() => params.get("email") || "");
@@ -117,7 +125,7 @@ function Login() {
       } catch (err) {
         if (!(err instanceof ApiError && err.status === 404)) throw err;
         // A closed country never gets a signup code, so no account starts here
-        if (!registrationOpen) { setError(`We could not find a seller account for this email. Registrations are opening soon in ${market.name}.`); return; }
+        if (!registrationOpen) { setError(`We could not find a seller account for this email. Registrations are opening soon.`); return; }
         used = "signup";
         await api.sendOtp(cleanEmail, "signup");
       }
@@ -125,7 +133,7 @@ function Login() {
       setStep("otp");
       setCode("");
       setCooldown(RESEND_SECONDS);
-      setInfo(used === "signup" ? "New here — this code creates your seller account." : "");
+      setInfo(used === "signup" ? "You are new here. This code creates your seller account." : "");
     } catch (err) {
       setError(err instanceof ApiError && err.status === 429
         ? "Too many codes requested. Please wait a minute and try again."
@@ -152,59 +160,46 @@ function Login() {
   return (
     <div className="lg">
       <aside className="lg-art" aria-hidden>
-        <a href={home} className="lg-logo">NOT<span>MADE</span><small>SELLER</small></a>
+        <a href="/" className="lg-logo">NOT<span>MADE</span><small>SELLER</small></a>
         <div className="lg-art-copy">
-          <p className="lg-art-k">{market.code === "ae" ? "For UAE brands" : "For brands in India"}</p>
-          <p className="lg-art-h">Make it.<br />We&apos;ll move it.</p>
+          <p className="lg-art-h">Sell across the UAE</p>
           <ul>
-            {market.code === "ae" ? <>
-              <li><b>3 to 5 day</b> delivery across the UAE</li>
-              <li><b>{market.currency}</b> prices, set by you</li>
-              <li><b>IBAN</b> payout to your UAE bank</li>
-            </> : <>
-              <li><b>3-hour</b> delivery across Delhi NCR</li>
-              <li><b>7-day</b> payout after delivery</li>
-              <li><b>{formatMoney(0, market.currency)}</b> listing fee</li>
-            </>}
+            <li>Register from <b>any country</b>, with your own business papers</li>
+            <li>One listing reaches shoppers in <b>all seven emirates</b></li>
+            <li>You set your prices, and are paid to <b>your own bank account</b></li>
           </ul>
         </div>
-        <p className="lg-art-foot">© {market.code === "ae" ? LEGAL_ENTITY_UAE : LEGAL_ENTITY_INDIA}</p>
+        <p className="lg-art-foot">© {indiaStore ? LEGAL_ENTITY_INDIA : LEGAL_ENTITY_UAE}</p>
         <div className="lg-art-grid" />
       </aside>
 
       <main className="lg-main">
         <div className="lg-main-top">
-          <a href={home} className="lg-logo lg-logo-dark">NOT<span>MADE</span><small>SELLER</small></a>
-          {countryPicked && <MarketSwitcher value={market} onChange={setMarket} />}
+          <a href="/" className="lg-logo lg-logo-dark">NOT<span>MADE</span><small>SELLER</small></a>
         </div>
 
         <div className="lg-card">
-          {countryPicked && <span className="lg-pill"><Flag market={market} size={12} />{market.name} · {market.currency}</span>}
+          {from && step === "email" && registrationOpen && (
+            <span className="lg-pill"><CountryFlag code={from} width={18} />{getCountry(from)!.name}<button type="button" onClick={() => setFrom("")}>Change</button></span>
+          )}
 
-          {!countryPicked ? (
+          {needsCountry && registrationOpen ? (
             <>
               <h1 className="lg-h">Where is your business?</h1>
-              <p className="lg-sub">Your country sets your agreement, your details and your currency.</p>
-              <div className="lg-countries">
-                {MARKETS.map(m => (
-                  <button key={m.code} type="button" onClick={() => { setMarket(m.code); setCountryPicked(true); }}>
-                    <Flag market={m} size={20} />
-                    <span><strong>{m.name}</strong><small>{signupOpen(m) ? `Prices and payouts in ${m.currency}` : "Registrations opening soon"}</small></span>
-                  </button>
-                ))}
-              </div>
+              <p className="lg-sub">Sell across the UAE from wherever you are. We ask for the registration papers used in your country.</p>
+              <div className="lg-picker"><CountryPicker onPick={setFrom} /></div>
               <p className="lg-switch">Already selling with us? <a href="/login">Log in</a></p>
             </>
           ) : applying && !registrationOpen ? (
             <>
               <h1 className="lg-h">Registrations opening soon</h1>
-              <p className="lg-sub">Seller registration is not open in {market.name} yet. <a href={`${home}#start`}>Leave your email</a> and we will tell you when it opens, or write to <a href={`mailto:${UAE_SUPPORT_EMAIL}`}>{UAE_SUPPORT_EMAIL}</a>.</p>
+              <p className="lg-sub">Seller registration is not open yet. <a href="/#start">Leave your email</a> and we will tell you when it opens, or write to <a href={`mailto:${UAE_SUPPORT_EMAIL}`}>{UAE_SUPPORT_EMAIL}</a>.</p>
               <p className="lg-switch">Already selling with us? <a href="/login">Log in</a></p>
             </>
           ) : step === "email" ? (
             <>
-              <h1 className="lg-h">{applying ? "Apply to sell" : "Welcome back"}</h1>
-              <p className="lg-sub">{applying ? "Start with your email. We'll send a one-time code — no password needed." : "Log in to your seller panel with a one-time code sent to your email."}</p>
+              <h1 className="lg-h">{applying ? "Register to sell" : "Welcome back"}</h1>
+              <p className="lg-sub">{applying ? "Start with your email. We'll send a one-time code, so there is no password to remember." : "Log in to your seller panel with a one-time code sent to your email."}</p>
               <form onSubmit={sendOtp} noValidate className="lg-form">
                 <label htmlFor="email" className="lg-label">Work email</label>
                 <input id="email" type="email" value={email} placeholder="you@yourbrand.com" autoComplete="email" autoFocus
@@ -217,12 +212,12 @@ function Login() {
                 </button>
               </form>
               {!registrationOpen && (
-                <p className="lg-note">Registrations opening soon. <a href={`${home}#start`}>Leave your email</a></p>
+                <p className="lg-note">Registrations opening soon. <a href="/#start">Leave your email</a></p>
               )}
               <p className="lg-switch">
                 {applying
                   ? <>Already selling with us? <a href="/login">Log in</a></>
-                  : <>New seller? <a href="/login?apply=1">Apply to sell →</a></>}
+                  : <>New seller? <a href="/login?apply=1">Register to sell</a></>}
               </p>
             </>
           ) : (

@@ -4,6 +4,8 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MARKETS, MARKET_COOKIE, DEFAULT_MARKET, getMarket, isMarketCode, marketForCountry, type Market, type MarketCode } from "@/src/config/markets";
 import type { SellerCountryCode } from "../lib/currency";
+import { getCountry } from "../lib/countries";
+import { CountryFlag } from "./CountryPicker";
 import { DEFAULT_SIGNUP_COUNTRIES } from "../lib/signup-countries";
 
 export function Flag({ market, size = 20 }: { market: Market; size?: number }) {
@@ -14,8 +16,16 @@ export function Flag({ market, size = 20 }: { market: Market; size?: number }) {
 }
 
 /** Flag and currency. Shown wherever a seller needs to see which country they are working in. */
-export function CountryBadge({ country, compact = false }: { country: SellerCountryCode; compact?: boolean }) {
+export function CountryBadge({ country, basedIn, compact = false }: {
+  country: SellerCountryCode; compact?: boolean;
+  /** Where the seller is based (ISO code), when that is not the UAE. */
+  basedIn?: string | null;
+}) {
   const market = marketForCountry(country)!;
+  const home = country === "AE" && basedIn !== "AE" ? getCountry(basedIn) : undefined;
+  if (home && !compact) {
+    return <span className="sp-country" title={`Based in ${home.name}, selling in ${market.currency}`}><CountryFlag code={home.code} width={18} />{home.name} · {market.currency}</span>;
+  }
   const label = `${market.name} · ${market.currency}`;
   return (
     <span className="sp-country" title={label} aria-label={label}>

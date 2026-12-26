@@ -1,7 +1,8 @@
-// UAE: every rate, line of copy and company detail on the UAE seller page, and the UAE facts the rest
-// of the site quotes. Edit here and every page follows. Only UAE facts live in this file.
+// The seller page: sellers from any country, selling across the UAE. Every rate, line of copy and company detail, and
+// the UAE store facts the rest of the site quotes. Edit here and every page follows.
 // Payment methods are never written here: they come live from /app/config (app/lib/landing-data.ts).
 import { AED } from "@/app/lib/currency";
+import { OVERSEAS_COMMISSION_PCT, REGISTRATION_FEE } from "@/app/lib/open-terms";
 import type { Entity, HeroBadge, Item, PageContent, RateRow } from "./types";
 
 /** The customer-facing app, same listing for shoppers in both countries. */
@@ -25,7 +26,7 @@ export const ENTITY: Entity = {
 
 export const RATES: RateRow[] = [
   { key: "electronics", label: "Mobile phones and laptops, you ship", short: "Phones, you ship", pct: 12, mode: "seller_ships" },
-  { key: "electronics-notmade", label: "Mobile phones and laptops, NOTMADE ships", short: "Phones, NOTMADE ships", pct: 13.5, mode: "notmade_ships" },
+  { key: "electronics-notmade", label: "Mobile phones and laptops, Notmade ships", short: "Phones, Notmade ships", pct: 13.5, mode: "notmade_ships" },
   { key: "handmade", label: "Handmade products", short: "Handmade", pct: 14 },
   { key: "standard", label: "Apparel and all other categories", short: "Apparel and all other", pct: 17 },
 ];
@@ -51,59 +52,73 @@ export const CONCIERGE = {
 };
 
 export const REACH = {
-  title: "Your products, on every Notmade storefront.",
-  sub: `List once in your seller panel. It sells on ${host} and in the Notmade shopping app — one catalogue, one set of orders, no extra work.`,
+  title: "List once. Sell on the site and in the app.",
+  sub: `Your products go on ${host} and in the Notmade shopping app from one listing, with one set of orders.`,
   appUrl: APP_URL,
   appCta: "Download the Notmade app",
-  appNote: "The app shoppers use to browse and buy — including your products.",
 };
 
 export const CHANNEL = {
-  title: "A new sales channel for UAE brands.",
-  sub: "Keep your own store. Add NOTMADE as another way to reach shoppers across the UAE.",
+  title: "Run your UAE sales from where you are.",
+  sub: "Keep your own store and your own market. Notmade gives you the UAE on top.",
   items: [
-    { title: "Your prices, in AED", desc: "You set every price. NOTMADE never changes it." },
-    { title: "Your brand on the page", desc: `Your products and brand name on ${host}.` },
-    { title: "One seller panel", desc: "Orders, stock, products and payouts in one place on any device." },
-    { title: "1-click Shopify integration", desc: "Coming soon: connect your Shopify store and sync products in one click." },
+    { title: "Your prices, in AED", desc: "You set every price. Notmade never changes it." },
+    { title: "Your brand on the page", desc: `Shoppers see your products under your brand name on ${host}.` },
+    { title: "One seller panel", desc: "Orders, stock, products and payouts in one place, on any device." },
+    { title: "Shopify connection", desc: "Coming soon: connect your Shopify store and sync your products." },
   ] satisfies Item[],
+};
+
+/** Commission by where the seller is based. The UAE rates by category are RATES. */
+export const COMMISSION_BY_BASE = {
+  uae: { title: "Registered in the UAE", note: "By category" },
+  abroad: { title: "Registered outside the UAE", note: "One rate on every category", pct: OVERSEAS_COMMISSION_PCT },
+};
+
+export const FEE = {
+  title: `USD ${REGISTRATION_FEE.usd} to register. USD ${REGISTRATION_FEE.adsUsd} of it goes into your ads.`,
+  sub: "Your registration pays for your first promotion. We spend that part on ads that put your products in front of UAE shoppers.",
+  parts: [
+    { usd: REGISTRATION_FEE.adsUsd, label: "Ads for your products" },
+    { usd: REGISTRATION_FEE.usd - REGISTRATION_FEE.adsUsd, label: "Your registration" },
+  ],
+  note: "Paid once. Our team contacts you to collect it, and you can finish registering without waiting.",
 };
 
 const uae: PageContent = {
   code: "ae",
   label: "UAE",
   meta: {
-    title: "Sell on NOTMADE UAE | A New Sales Channel for UAE Brands",
-    description: `A new sales channel for UAE brands on ${host}. Commission from ${Math.min(...RATES.map((r) => r.pct))}%. ${SETTLEMENT_LINE} Prices and payouts in AED.`,
+    title: "Sell Across the UAE with Notmade | Sellers From Any Country",
+    description: `Start selling across the UAE from anywhere in the world. Register with your own country's business papers, list at your own prices and get paid to your bank. USD ${REGISTRATION_FEE.usd} to register.`,
   },
   hero: {
-    kicker: "For UAE brands",
-    headline: ["Your next", "sales channel."],
-    sub: `Reach more shoppers across the UAE on ${host}. Real people helping shoppers buy, and AED payouts to your bank. ${SETTLEMENT_LINE}`,
+    kicker: "",
+    headline: ["Sell across", "the UAE", "with Notmade."],
+    sub: "Start selling in the UAE from anywhere in the world. Register with your own country's business papers, set your own prices and get paid to your own bank account.",
     badges: [
-      { icon: "delivery", title: "Same-day or next-day, across the UAE", sub: "Every emirate, on every order" },
+      { icon: "delivery", title: "Orders from all seven emirates", sub: `On ${host}` },
       { icon: "app", title: "Shoppers buy in the Notmade app", sub: "Play Store", href: APP_URL },
-      { icon: "shopify", title: "1-click Shopify integration", sub: "Launching soon", soon: true },
     ] satisfies HeroBadge[],
   },
   rates: RATES,
-  commission: { title: "Commission.", sub: "Simple rates by category.", example: 1000 },
+  commission: { title: "What you pay on a sale.", sub: "Commission comes out of delivered orders only. The rate depends on where your business is registered.", example: 1000 },
   promises: [
-    { title: SETTLEMENT_LINE, desc: "AED payouts to your UAE bank account by IBAN." },
-    { title: "Executed under UAE terms", desc: `Your seller agreement is with ${LEGAL_ENTITY}. You read it in the panel and sign it with a code sent to your email.` },
+    { title: SETTLEMENT_LINE, desc: "Settled in AED by bank transfer, to a UAE IBAN or to your bank account in your own country." },
+    { title: "One clear agreement", desc: `Your seller agreement is with ${LEGAL_ENTITY}. You read it in full in the panel, then sign it with a code sent to your email.` },
   ],
   steps: {
     title: "How to register.",
-    sub: "Four steps, on any device. No password, ever.",
+    sub: "Four steps, on any device, without a password.",
     items: [
-      { title: "Choose your country", desc: "Pick the UAE. Prices and payouts are in AED." },
-      { title: "Verify your email", desc: "Enter your email and the one-time code (OTP) we send." },
-      { title: "Sign the agreement", desc: "Add your trade licence and business details, then sign online under UAE terms." },
-      { title: "Add products and bank details", desc: "List products at your own AED price, and add your IBAN for settlements." },
+      { title: "Choose your country", desc: "Pick where your business is registered from the full list." },
+      { title: "Verify your email", desc: "Enter the one-time code we send you." },
+      { title: "Add your documents", desc: "Upload the registration papers used in your country, and an ID." },
+      { title: "Sign and start listing", desc: "Sign the agreement online, then add products at your own prices." },
     ],
   },
   tutorial: {
-    title: "How to sell on NOTMADE",
+    title: "How to sell on Notmade",
     src: "/video/notmade-seller-tutorial-uae.mp4",
     poster: "/video/poster-uae.jpg",
     captions: "/video/notmade-seller-tutorial-uae.vtt",
@@ -121,14 +136,16 @@ const uae: PageContent = {
     ],
   },
   faq: [
-    { q: "Who can sell?", a: "UAE-based businesses with a valid trade licence." },
-    { q: "What does it cost?", a: "Commission depends on the category, as shown on this page. Your rate is set out in your agreement." },
-    { q: "How do shoppers get help?", a: "Our team helps shoppers on Instagram, WhatsApp and other channels to order and pay." },
+    { q: "Who can sell?", a: "Businesses and individual sellers from any country on the list. Businesses in the UAE need a valid trade licence." },
+    { q: "What documents do I need?", a: "The registration papers your country issues, such as a certificate of incorporation, business licence or tax registration, and a passport or national ID. You see the exact list for your country when you register." },
+    { q: "What does it cost?", a: `USD ${REGISTRATION_FEE.usd} once, to register. After that, a commission on delivered orders: by category for businesses registered in the UAE, and ${OVERSEAS_COMMISSION_PCT}% on every category for sellers from any other country. Your rate is written in your agreement before you sign.` },
+    { q: `What happens to the USD ${REGISTRATION_FEE.usd}?`, a: `USD ${REGISTRATION_FEE.adsUsd} is spent on ads for your products. The rest covers your registration. Our team contacts you to collect it.` },
+    { q: "How do my products reach the UAE?", a: "Sellers outside the UAE bring their goods into the country, including shipping, customs and import VAT, before orders are handed over for delivery. The agreement sets this out." },
     { q: "Who sets the price?", a: `You do, in ${AED}, in your seller panel.` },
-    { q: "How am I paid?", a: `${SETTLEMENT_LINE} Payouts are in AED, to your UAE bank account by IBAN.` },
+    { q: "How am I paid?", a: `${SETTLEMENT_LINE} Payouts are in AED by bank transfer, to a UAE IBAN or to your account abroad by SWIFT.` },
     { q: "Who is the agreement with?", a: `${LEGAL_ENTITY}, under UAE terms. You can read it in full before you sign.` },
   ],
-  final: { title: "Open your UAE seller account.", sub: "Register with your email and finish onboarding in your seller panel." },
+  final: { title: "Start selling across the UAE.", sub: "Choose your country, register with your email and finish in your seller panel." },
   signup: { label: "Register to sell", href: "/login?market=ae&apply=1" },
   login: { label: "Log in", href: "/login?market=ae" },
   legalFooter: LEGAL_ENTITY,
@@ -142,7 +159,7 @@ export const WAITLIST = {
   done: "You're on the seller waitlist. We will email you when registration opens.",
   market: "ae",
   contact: SUPPORT_EMAIL,
-  final: { title: "Registrations opening soon.", sub: "Leave your email and we will tell you when UAE seller registration opens." },
+  final: { title: "Registrations opening soon.", sub: "Leave your email and we will tell you when seller registration opens." },
 } as const;
 
 export default uae;

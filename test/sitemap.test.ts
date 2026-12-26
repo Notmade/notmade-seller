@@ -8,8 +8,8 @@ import { SITE_URL } from "@/app/lib/seller-config";
 describe("sitemap.xml", () => {
   const entries = sitemap();
 
-  it("lists exactly the public pages, once each", () => {
-    expect(entries.map((e) => e.url)).toEqual(PUBLIC_PAGES.map((p) => `${SITE_URL}${p.path === "/" ? "" : p.path}`));
+  it("lists the public pages once each, without /uae, which redirects to /", () => {
+    expect(entries.map((e) => e.url)).toEqual(PUBLIC_PAGES.filter((p) => p.key !== "uae").map((p) => `${SITE_URL}${p.path === "/" ? "" : p.path}`));
     expect(new Set(entries.map((e) => e.url)).size).toBe(entries.length);
   });
 

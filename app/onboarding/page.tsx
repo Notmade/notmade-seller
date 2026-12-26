@@ -9,16 +9,20 @@ import {
 import { useSeller } from "../lib/useSeller";
 import { Alert, Button, Card, Field, PageSkeleton, RED, Skeleton } from "../components/portal-ui";
 import { AgreementSigner } from "../components/AgreementSigner";
-import { CountryBadge, Flag, Waitlist, useMarket, useSignupOpen } from "../components/market";
-import { MARKETS, SETTLEMENT_DAYS, marketForCountry, type Market, type MarketCode } from "@/src/config/markets";
+import { CountryBadge, Waitlist, useSignupOpen, writeMarketCookie } from "../components/market";
+import CountryPicker from "../components/CountryPicker";
+import { INDIA_STORE, clearChosenCountry, getCountry, loadChosenCountry, saveChosenCountry } from "../lib/countries";
+import { countryDocLabel, docsFor, needsPan } from "../lib/country-docs";
+import { SETTLEMENT_DAYS, marketForCountry, type Market } from "@/src/config/markets";
 import { sellerCountry } from "../lib/currency";
 import { COMMISSION_STATEMENT_INDIA } from "../lib/seller-config";
+import { OVERSEAS_COMMISSION_PCT, REGISTRATION_FEE } from "../lib/open-terms";
 import { chosenRateText, usableCard, whoShipsOption, type FulfilmentMode, type RateCard } from "../lib/rate-card";
 import {
-  SELL_CATEGORIES, fulfilmentModeToSend, loadSellCategories, rateStepComplete, saveSellCategories, sellsPhones,
+  SELL_CATEGORIES, UNASKED_FULFILMENT_MODE, fulfilmentModeToSend, loadSellCategories, rateStepComplete, saveSellCategories, sellsPhones,
   type SellCategory,
 } from "../lib/sell-categories";
-import { validateDetails, type DetailsErrors, type DetailsInput } from "../lib/validate";
+import { isOverseas, validateDetails, type DetailsErrors, type DetailsInput } from "../lib/validate";
 
 type StepKey = "details" | "documents" | "agreement" | "review";
 const STEPS: { key: StepKey; label: string }[] = [
@@ -49,7 +53,6 @@ export default function OnboardingPage() {
 
 function Onboarding() {
   const router = useRouter();
-  const [market, setMarket] = useMarket();
   const { state, reload, signOut } = useSeller();
   const [status, setStatus] = useState<OnboardingState | null>(null);
   const [statusErr, setStatusErr] = useState("");
@@ -87,7 +90,7 @@ function Onboarding() {
     );
   } else if (!seller) {
     // Signed up by email but no seller row yet
-    body = <DetailsStep seller={null} onSaved={refresh} market={market} onMarket={setMarket} />;
+    body = <DetailsStep seller={null} onSaved={refresh} />;
   } else if (status) {
     const ns = status.next_step;
     const sellerMarket = marketForCountry(seller.seller_country === "AE" ? "AE" : "IN");
@@ -102,8 +105,9 @@ function Onboarding() {
       const editable = EDITABLE.includes(seller.onboarding_status ?? "pending_details");
       body = (
         <>
-          {current === "details" && <DetailsStep seller={seller} onSaved={refresh} readOnly={!editable} market={market} onMarket={setMarket} />}
-          {current === "documents" && <DocumentsStep status={status} onChanged={loadStatus} onContinue={refresh} />}
+          {current === "details" && <DetailsStep seller={seller} onSaved={refresh} readOnly={!editable} />}
+          {(current === "documents" || current === "agreement") && status.registration_fee_status === "pending" && <FeeNote />}
+          {current === "documents" && <DocumentsStep status={status} basedIn={seller.business_country} onChanged={loadStatus} onContinue={refresh} />}
           {current === "agreement" && <AgreementStep seller={seller} onSigned={refresh} />}
           {current === "review" && <ReviewState seller={seller} status={status} />}
         </>
@@ -129,7 +133,7 @@ function Onboarding() {
             <span className="sp-onb-tag" style={{ fontSize: 10, color: "#888888", fontWeight: 600, letterSpacing: "0.12em", marginLeft: 8 }}>SELLER</span>
           </a>
           <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-            {seller && <CountryBadge country={sellerCountry(seller)} />}
+            {seller && <CountryBadge country={sellerCountry(seller)} basedIn={seller.business_country} />}
             {seller?.email && <span className="sp-onb-email">{seller.email}</span>}
             <Button variant="ghost" onClick={signOut} style={{ padding: "8px 10px" }}>Log out</Button>
           </div>
@@ -179,10 +183,15 @@ interface DetailsForm extends DetailsInput {
 
 function fromSeller(s: Seller | null): DetailsForm {
   const country: "" | SellerCountry = s ? (s.seller_country === "AE" ? "AE" : "IN") : "";
+  // Accounts from before the country list are UAE businesses when they sell on the UAE store
+  const basedIn = country === "AE" ? s?.business_country || "AE" : "";
+  const dial = getCountry(basedIn)?.dial ?? "971";
   return {
     seller_country: country,
+    business_country: basedIn, business_type: s?.business_type ?? "", registration_number: s?.registration_number ?? "",
+    tax_number: s?.tax_number ?? "", id_document_type: s?.id_document_type ?? "",
     legal_name: s?.legal_name ?? "", business_name: s?.business_name ?? "", contact_name: s?.contact_name ?? "",
-    phone: (country === "AE" ? s?.phone?.replace(/^\+971/, "") : s?.phone) ?? "",
+    phone: (country === "AE" ? s?.phone?.replace(new RegExp(`^\\+${dial}`), "") : s?.phone) ?? "",
     address_line: s?.address_line ?? "", city: s?.city ?? "", state: s?.state ?? "",
     pincode: s?.pincode ?? "",
     gst_registered: s?.gst_registered == null ? "" : s.gst_registered ? "yes" : "no",
@@ -193,16 +202,23 @@ function fromSeller(s: Seller | null): DetailsForm {
   };
 }
 
+/** A new seller's form: the country chosen before the email, or empty so this page asks for it. */
+function newSellerForm(chosen: string): DetailsForm {
+  const form = fromSeller(null);
+  if (chosen === INDIA_STORE) return { ...form, seller_country: "IN" };
+  return chosen ? { ...form, seller_country: "AE", business_country: chosen } : form;
+}
+
 const grid2: React.CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16 };
 
-function DetailsStep({ seller, onSaved, readOnly = false, market, onMarket }: {
-  seller: Seller | null; onSaved: () => Promise<void>; readOnly?: boolean; market: Market; onMarket: (code: MarketCode) => void;
+function DetailsStep({ seller, onSaved, readOnly = false }: {
+  seller: Seller | null; onSaved: () => Promise<void>; readOnly?: boolean;
 }) {
   // A new seller answers the country first; an existing seller's country never changes here
   const signupOpen = useSignupOpen();
   const [sells, setSells] = useState<SellCategory[]>(loadSellCategories);
   const [f, setF] = useState<DetailsForm>(() => {
-    const form = fromSeller(seller);
+    const form = seller ? fromSeller(seller) : newSellerForm(loadChosenCountry());
     // A stored value is only the seller's answer if they said they sell phones: see UNASKED_FULFILMENT_MODE
     return readOnly || sellsPhones(sells) ? form : { ...form, default_fulfilment_mode: "" };
   });
@@ -212,10 +228,13 @@ function DetailsStep({ seller, onSaved, readOnly = false, market, onMarket }: {
   const [tried, setTried] = useState(false);
   const fe: DetailsErrors = tried && f.seller_country ? validateDetails(f.seller_country, f) : {};
 
-  const chooseCountry = (m: Market) => {
-    onMarket(m.code);
+  const abroad = isOverseas(f);
+
+  const chooseCountry = (code: string) => {
+    saveChosenCountry(code);
+    writeMarketCookie("ae");
     // Nothing typed for one country carries over to the other
-    setF({ ...fromSeller(null), seller_country: m.sellerCountry });
+    setF(newSellerForm(code));
     setRateStepDone(false);
     setTried(false);
   };
@@ -260,10 +279,22 @@ function DetailsStep({ seller, onSaved, readOnly = false, market, onMarket }: {
     setSaving(true);
     try {
       let body: Record<string, unknown>;
-      if (f.seller_country === "AE") {
+      if (abroad) {
+        const mode = seller?.default_fulfilment_mode ? undefined : UNASKED_FULFILMENT_MODE;
+        const company = f.business_type === "company";
+        body = {
+          seller_country: "AE", business_country: f.business_country, business_type: f.business_type,
+          legal_name: f.legal_name, business_name: f.business_name, contact_name: f.contact_name,
+          phone: `+${getCountry(f.business_country)!.dial}${f.phone.replace(/\D/g, "")}`,
+          address_line: f.address_line, city: f.city, state: f.state, pincode: f.pincode,
+          registration_number: company ? f.registration_number.trim().toUpperCase() : "", tax_number: f.tax_number.trim().toUpperCase(),
+          id_document_type: f.id_document_type,
+          ...(mode ? { default_fulfilment_mode: mode } : {}),
+        };
+      } else if (f.seller_country === "AE") {
         const mode = fulfilmentModeToSend(sells, f.default_fulfilment_mode, seller?.default_fulfilment_mode);
         body = {
-          seller_country: "AE",
+          seller_country: "AE", business_country: "AE",
           legal_name: f.legal_name, business_name: f.business_name, contact_name: f.contact_name, phone: f.phone,
           address_line: f.address_line, city: f.city, emirate: f.emirate,
           trade_licence_number: f.trade_licence_number.toUpperCase(), trn: f.trn, uae_id_type: f.uae_id_type,
@@ -290,6 +321,7 @@ function DetailsStep({ seller, onSaved, readOnly = false, market, onMarket }: {
       if (pendingShop) body.shop = pendingShop;
       const res = await api.signup(body);
       if (pendingShop) takePendingShopifyShop();
+      clearChosenCountry();
       if (res.token) setToken(res.token);
       await onSaved();
     } catch (err) {
@@ -303,9 +335,9 @@ function DetailsStep({ seller, onSaved, readOnly = false, market, onMarket }: {
   // Aadhaar is never returned by the backend, so re-editing a non-GST seller needs it re-entered.
   const needsAadhaar = f.gst_registered === "no";
 
-  if (!f.seller_country) return <CountryStep market={market} onChoose={chooseCountry} />;
+  if (!f.seller_country) return <CountryStep onChoose={chooseCountry} />;
 
-  const uaeRates = canContinue && f.seller_country === "AE";
+  const uaeRates = canContinue && f.seller_country === "AE" && !abroad;
   const rateStep = (
     <UaeRateStep sells={sells} onToggle={toggleCategory} value={f.default_fulfilment_mode}
       onChange={v => setF(p => ({ ...p, default_fulfilment_mode: v }))} readOnly={readOnly} />
@@ -314,10 +346,10 @@ function DetailsStep({ seller, onSaved, readOnly = false, market, onMarket }: {
     <section style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <span style={{ fontSize: 14, fontWeight: 700, color: "#111111" }}>Business based in</span>
-        <CountryBadge country={f.seller_country} />
+        <CountryBadge country={f.seller_country} basedIn={f.business_country} />
       </div>
       {!seller && (
-        <button type="button" onClick={() => setF({ ...fromSeller(null) })} style={{ color: RED, fontWeight: 700, background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 13, minHeight: 44 }}>
+        <button type="button" onClick={() => { clearChosenCountry(); setF(newSellerForm("")); }} style={{ color: RED, fontWeight: 700, background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 13, minHeight: 44 }}>
           Change country
         </button>
       )}
@@ -353,11 +385,13 @@ function DetailsStep({ seller, onSaved, readOnly = false, market, onMarket }: {
           {countryRow}
           {uaeRates
             ? readOnly ? rateStep : <RateStepSummary sells={sells} onChange={() => setRateStepDone(false)} />
-            : canContinue && <IndiaTerms />}
+            : canContinue && (abroad ? <OverseasTerms /> : <IndiaTerms />)}
 
           {blocked && chosen && <WaitlistNote market={chosen} />}
 
-          {!blocked && f.seller_country === "AE" && <UaeDetailsFields f={f} setF={setF} set={set} fe={fe} />}
+          {!blocked && abroad && <OverseasDetailsFields f={f} setF={setF} set={set} fe={fe} />}
+
+          {!blocked && f.seller_country === "AE" && !abroad && <UaeDetailsFields f={f} setF={setF} set={set} fe={fe} />}
 
           {!blocked && f.seller_country === "IN" && <>
           <section>
@@ -557,25 +591,132 @@ function UaeDetailsFields({ f, setF, set, fe }: {
   );
 }
 
+/** A seller based outside the UAE: the papers of their own country, under the names used there. */
+function OverseasDetailsFields({ f, setF, set, fe }: {
+  f: DetailsForm;
+  fe: DetailsErrors;
+  setF: React.Dispatch<React.SetStateAction<DetailsForm>>;
+  set: (k: keyof DetailsForm) => (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void;
+}) {
+  const country = getCountry(f.business_country)!;
+  const docs = docsFor(country.code);
+  const company = f.business_type === "company";
+  const pan = needsPan(country.code, f.business_type);
+  const h2: React.CSSProperties = { fontSize: 16, fontWeight: 800, marginBottom: 14, color: "#111111" };
+  return (
+    <>
+      <section>
+        <h2 style={h2}>Business</h2>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <Field label="How do you sell?" error={fe.business_type}>
+            <div id="business_type" tabIndex={-1} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
+              <Choice name="business_type" checked={company} onChange={() => setF(p => ({ ...p, business_type: "company" }))} title="As a registered business" sub="Company, firm or sole trader with registration papers" />
+              <Choice name="business_type" checked={f.business_type === "individual"} onChange={() => setF(p => ({ ...p, business_type: "individual", registration_number: "" }))} title="As an individual" sub="In my own name, with my ID" />
+            </div>
+          </Field>
+          <div style={grid2}>
+            <Field label="Legal name" hint={company ? "As on your registration papers" : "As on your ID"} htmlFor="legal_name" error={fe.legal_name}>
+              <input id="legal_name" className="field-input" value={f.legal_name} onChange={set("legal_name")} required maxLength={200} />
+            </Field>
+            <Field label="Business / brand name" hint="Shown to customers" htmlFor="business_name" error={fe.business_name}>
+              <input id="business_name" className="field-input" value={f.business_name} onChange={set("business_name")} required maxLength={200} />
+            </Field>
+            <Field label="Contact person" htmlFor="contact_name" error={fe.contact_name}>
+              <input id="contact_name" className="field-input" value={f.contact_name} onChange={set("contact_name")} required maxLength={120} autoComplete="name" />
+            </Field>
+            <Field label="Mobile number" htmlFor="phone" error={fe.phone}>
+              <div className="phone-field">
+                <span className="phone-prefix">+{country.dial}</span>
+                <input id="phone" className="phone-input" value={f.phone} inputMode="tel" maxLength={14} required autoComplete="tel-national"
+                  onChange={e => setF(p => ({ ...p, phone: e.target.value.replace(/\D/g, "").replace(/^0+/, "") }))} />
+              </div>
+            </Field>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 style={h2}>Business address in {country.name}</h2>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <Field label="Address" htmlFor="address_line" error={fe.address_line}>
+            <textarea id="address_line" className="field-input" rows={2} value={f.address_line} onChange={set("address_line")} required maxLength={400} autoComplete="street-address" />
+          </Field>
+          <div style={{ ...grid2, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
+            <Field label="City" htmlFor="city" error={fe.city}>
+              <input id="city" className="field-input" value={f.city} onChange={set("city")} required maxLength={100} autoComplete="address-level2" />
+            </Field>
+            <Field label="State or region (optional)" htmlFor="state">
+              <input id="state" className="field-input" value={f.state} onChange={set("state")} maxLength={100} autoComplete="address-level1" />
+            </Field>
+            <Field label="Postal code (optional)" htmlFor="pincode">
+              <input id="pincode" className="field-input" value={f.pincode} onChange={set("pincode")} maxLength={16} autoComplete="postal-code" />
+            </Field>
+          </div>
+        </div>
+      </section>
+
+      {f.business_type && (
+        <section>
+          <h2 style={h2}>{company ? "Registration and ID" : "Your ID"}</h2>
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {(company || pan) && (
+              <div style={grid2}>
+                {company && (
+                  <Field label={docs.registrationNumber} htmlFor="registration_number" error={fe.registration_number} hint={`Next step: upload your ${docs.registration}.`}>
+                    <input id="registration_number" className="field-input" value={f.registration_number} onChange={set("registration_number")} required maxLength={60} style={{ textTransform: "uppercase" }} />
+                  </Field>
+                )}
+                <Field label={pan ? docs.tax : `${docs.tax} (optional)`} htmlFor="tax_number" error={fe.tax_number} hint={pan ? "e.g. ABCDE1234F" : undefined}>
+                  <input id="tax_number" className="field-input" value={f.tax_number} onChange={set("tax_number")} required={pan} maxLength={60} style={{ textTransform: "uppercase" }} />
+                </Field>
+              </div>
+            )}
+            <Field label={company ? "ID of the owner or authorised person" : "Identity document"} error={fe.id_document_type}>
+              <div id="id_document_type" tabIndex={-1} style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <Choice name="id_document_type" checked={f.id_document_type === "passport"} onChange={() => setF(p => ({ ...p, id_document_type: "passport" }))} title="Passport" />
+                <Choice name="id_document_type" checked={f.id_document_type === "national_id"} onChange={() => setF(p => ({ ...p, id_document_type: "national_id" }))} title={docs.nationalId} />
+              </div>
+            </Field>
+          </div>
+        </section>
+      )}
+
+      <PricingNote />
+    </>
+  );
+}
+
 /** Step zero for a new seller: the country decides everything that follows. */
-function CountryStep({ market, onChoose }: { market: Market; onChoose: (m: Market) => void }) {
-  const signupOpen = useSignupOpen();
+function CountryStep({ onChoose }: { onChoose: (code: string) => void }) {
   return (
     <Card>
       <h2 style={{ fontSize: 18, fontWeight: 800, color: "#111111" }}>Where is your business based?</h2>
-      <p style={{ fontSize: 14, color: "#666666", marginTop: 4, marginBottom: 16 }}>Your country sets your details, your agreement and your currency.</p>
-      <div style={grid2}>
-        {MARKETS.map(m => (
-          <button key={m.code} type="button" className={m.code === market.code ? "sp-country-card on" : "sp-country-card"} onClick={() => onChoose(m)}>
-            <Flag market={m} size={22} />
-            <span>
-              <strong>{m.name}</strong>
-              <small>{signupOpen(m) ? `Prices and payouts in ${m.currency}` : "Registrations opening soon"}</small>
-            </span>
-          </button>
-        ))}
-      </div>
+      <p style={{ fontSize: 14, color: "#666666", marginTop: 4, marginBottom: 16 }}>We ask for the registration papers used in your country.</p>
+      <CountryPicker onPick={onChoose} />
     </Card>
+  );
+}
+
+/** One rate for every seller based outside the UAE. The agreement states the same. */
+function OverseasTerms() {
+  return (
+    <div style={{ padding: "12px 14px", borderRadius: 12, background: "#F6F6F6", fontSize: 14, lineHeight: 1.6, color: "#333333" }}>
+      <p><strong>Commission:</strong> {OVERSEAS_COMMISSION_PCT}% on every category, taken only when an order is delivered.</p>
+      <p><strong>Prices and payouts:</strong> in AED. Settled within {SETTLEMENT_DAYS} days, to your own bank account.</p>
+    </div>
+  );
+}
+
+/** The registration fee is collected by the team. Nothing here waits for it. */
+function FeeNote() {
+  const { usd, adsUsd } = REGISTRATION_FEE;
+  return (
+    <div role="note" style={{ display: "flex", gap: 14, alignItems: "center", padding: "14px 16px", marginBottom: 14, borderRadius: 12, background: "#111111", color: "#FFFFFF" }}>
+      <strong style={{ fontSize: 20, whiteSpace: "nowrap" }}>USD {usd}</strong>
+      <p style={{ fontSize: 13, lineHeight: 1.5 }}>
+        Registration fee, paid once. USD {adsUsd} of it goes into ads for your products. Our team will contact you to collect it, so carry on with your registration.
+      </p>
+    </div>
   );
 }
 
@@ -718,7 +859,7 @@ function Choice({ name, checked, onChange, title, sub, type = "radio" }: {
 
 const MAX_BYTES = 8 * 1024 * 1024;
 
-function DocumentsStep({ status, onChanged, onContinue }: { status: OnboardingState; onChanged: () => Promise<void>; onContinue: () => Promise<void> }) {
+function DocumentsStep({ status, basedIn, onChanged, onContinue }: { status: OnboardingState; basedIn?: string | null; onChanged: () => Promise<void>; onContinue: () => Promise<void> }) {
   const req = status.required_documents;
   const optional: DocType[] = [
     ...(req.includes("aadhaar_front") ? (["aadhaar_back"] as DocType[]) : []),
@@ -735,7 +876,7 @@ function DocumentsStep({ status, onChanged, onContinue }: { status: OnboardingSt
       </p>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {status.required_documents.map(d => (
-          <DocRow key={d} docType={d} required uploaded={status.uploaded_documents.includes(d)} onUploaded={onChanged} />
+          <DocRow key={d} docType={d} label={countryDocLabel(d, basedIn)} required uploaded={status.uploaded_documents.includes(d)} onUploaded={onChanged} />
         ))}
         {optional.map(d => (
           <DocRow key={d} docType={d} uploaded={status.uploaded_documents.includes(d)} onUploaded={onChanged} />
@@ -748,7 +889,7 @@ function DocumentsStep({ status, onChanged, onContinue }: { status: OnboardingSt
   );
 }
 
-function DocRow({ docType, required = false, uploaded, onUploaded }: { docType: DocType; required?: boolean; uploaded: boolean; onUploaded: () => Promise<void> }) {
+function DocRow({ docType, label, required = false, uploaded, onUploaded }: { docType: DocType; label?: string | null; required?: boolean; uploaded: boolean; onUploaded: () => Promise<void> }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -779,7 +920,7 @@ function DocRow({ docType, required = false, uploaded, onUploaded }: { docType: 
       }}>{uploaded ? "✓" : ""}</span>
       <div style={{ flex: 1, minWidth: 160 }}>
         <p style={{ fontSize: 14, fontWeight: 700, color: "#111111" }}>
-          {DOC_LABELS[docType]} {!required && <span style={{ fontWeight: 500, color: "#999999" }}>(optional)</span>}
+          {label ?? DOC_LABELS[docType]} {!required && <span style={{ fontWeight: 500, color: "#999999" }}>(optional)</span>}
         </p>
         <p style={{ fontSize: 12, color: error ? RED : "#888888", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis" }}>
           {error || (justUploaded ? `Uploaded ${justUploaded}` : uploaded ? "Uploaded" : required ? "Required" : "Not uploaded")}

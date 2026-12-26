@@ -10,8 +10,8 @@ import {
 import { signupCountries } from "./lib/signup-countries";
 import { uaeMetadata } from "./uae/metadata";
 
-// UAE/GCC only, on both domains (seller.notmade.in and seller.notmade.ae serve the same page) —
-// the India-specific landing page is retired. India's legal/info pages (seller-agreement,
+// One page on both domains (seller.notmade.in and seller.notmade.ae): sellers from any country, selling across the UAE.
+// The India-specific landing page is retired. India's legal/info pages (seller-agreement,
 // fees-and-payouts, how-it-works) are untouched; this is the marketing landing page only.
 export const dynamic = "force-dynamic";
 
@@ -20,5 +20,5 @@ export const metadata: Metadata = uaeMetadata;
 export default async function Home() {
   const [live, payments] = await Promise.all([loadPublicRates(), loadUaePaymentConfig()]);
   const rates = withLiveWhoShipsRates(withLiveStandardRate(uae.rates, live?.uae_local_pct), live?.uae_rate_card);
-  return <UaeLanding rates={rates} payments={payments} signupOpen={signupCountries().includes("AE")} />;
+  return <UaeLanding rates={rates} abroadPct={live?.overseas_pct ?? undefined} payments={payments} signupOpen={signupCountries().includes("AE")} />;
 }

@@ -26,10 +26,10 @@ async function toOnboarding(page: Page, country: Country, issues: string[], widt
     await expect(page.getByText("Registrations opening soon")).toHaveCount(0);
     await page.getByRole("link", { name: "Register to sell" }).first().click();
     await page.waitForURL(/\/login/);
-  } else {
-    await page.goto("/login?apply=1");
     await check(page, issues, width, "login-country");
-    await page.getByRole("button", { name: /India/ }).or(page.getByRole("link", { name: /India/ })).first().click();
+    await page.getByRole("button", { name: "Start with United Arab Emirates" }).click();
+  } else {
+    await page.goto("/login?market=in&apply=1");
   }
   await page.getByLabel("Work email").fill("new@brand.example");
   await page.getByRole("button", { name: "Send code" }).click();
@@ -81,9 +81,6 @@ for (const width of WIDTHS) {
     const issues: string[] = [];
     await toOnboarding(page, "AE", issues, width);
 
-    await check(page, issues, width, "country");
-    await expect(page.getByRole("button", { name: /UAE/ })).toContainText("Prices and payouts in AED");
-    await page.getByRole("button", { name: /UAE/ }).click();
     await expect(page.getByRole("heading", { name: "What do you sell?" })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Continue/ })).toBeDisabled();
     await check(page, issues, width, "uae-categories");
@@ -130,13 +127,43 @@ for (const width of WIDTHS) {
     expect(issues).toEqual([]);
   });
 
+  test(`Pakistan: from the landing page to the dashboard at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const s = await serveSignup(page);
+    const issues: string[] = [];
+    await page.goto("/");
+    await page.getByLabel("Search your country").fill("pak");
+    await page.getByRole("button", { name: "Pakistan", exact: true }).click();
+    await page.waitForURL(/\/login.*from=PK/);
+    await check(page, issues, width, "abroad-email");
+    await page.getByLabel("Work email").fill("new@brand.example");
+    await page.getByRole("button", { name: "Send code" }).click();
+    await otp(page);
+    await page.waitForURL(/\/onboarding/);
+    await page.getByLabel("As a registered business").check();
+    for (const [label, v] of [["Legal name", "Lahore Crafts"], ["Business / brand name", "Lahore Crafts"], ["Contact person", "Sana"], ["Mobile number", "03001234567"], ["City", "Lahore"], ["SECP or NTN number", "1234567-8"]]) await page.getByLabel(label, { exact: true }).fill(v);
+    await page.getByLabel("Address", { exact: true }).fill("1 Mall Road");
+    await page.getByLabel("CNIC").check();
+    await check(page, issues, width, "abroad-details");
+    await page.getByRole("button", { name: /Save & continue/ }).click();
+    await expect(page.getByText("SECP certificate or FBR NTN certificate")).toBeVisible();
+    await expect(page.getByRole("note")).toContainText("USD 35");
+    await check(page, issues, width, "abroad-documents");
+    await page.locator("input[type=file]").nth(0).setInputFiles({ name: "doc.png", mimeType: "image/png", buffer: PNG });
+    await expect(page.getByText("Uploaded doc.png")).toBeVisible();
+    await page.locator("input[type=file]").nth(1).setInputFiles({ name: "doc.png", mimeType: "image/png", buffer: PNG });
+    await signAgreement(page, issues, width, "abroad");
+    await page.waitForURL(/\/dashboard$/);
+    expect(s.signups[0]).toMatchObject({ seller_country: "AE", business_country: "PK", phone: "+923001234567" });
+    expect(issues).toEqual([]);
+  });
+
   test(`UAE: no phones, so no who-ships question, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     const s = await serveSignup(page);
     const issues: string[] = [];
     await toOnboarding(page, "AE", issues, width);
 
-    await page.getByRole("button", { name: /UAE/ }).click();
     await page.getByLabel("Handmade products").check();
     await expect(page.getByText("14%", { exact: true })).toBeVisible();
     await expect(page.getByText("Who ships your phones and laptops?")).toHaveCount(0);
@@ -159,7 +186,6 @@ for (const width of WIDTHS) {
     const issues: string[] = [];
     await toOnboarding(page, "IN", issues, width);
 
-    await page.getByRole("button", { name: /India/ }).click();
     await expect(page.getByText(/Fashion and all other categories 17%/)).toBeVisible();
     await expect(page.getByText("Who ships your phones and laptops?")).toHaveCount(0);
     await fillIndia(page);
@@ -228,7 +254,7 @@ test("the public rate card renders from the live backend", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("nm_seller_token", "test-token"));
   await serveSignup(page);
   await page.goto("/onboarding?market=ae");
-  await page.getByRole("button", { name: /UAE/ }).click();
+  await page.getByRole("button", { name: "Start with United Arab Emirates" }).click();
   for (const label of ["Mobile phones and laptops", "Handmade products", "Apparel and all other categories"]) await page.getByLabel(label).check();
   await expect(page.getByLabel(/^I ship, \d+(\.\d+)?%/)).toBeVisible();
   await expect(page.locator("section[aria-labelledby=rate-card-h] li")).toHaveCount(3);

@@ -79,7 +79,7 @@ const type = (id: string, value: string) => fireEvent.change(document.getElement
 
 async function toRateStep() {
   renderOnboarding();
-  fireEvent.click(screen.getByRole("button", { name: /UAE/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Start with United Arab Emirates" }));
   await screen.findByRole("heading", { name: "What do you sell?" });
 }
 

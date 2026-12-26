@@ -6,7 +6,6 @@ import { AED } from "./currency";
 import {
   MAIN_SITE_URL, SETTLEMENT_DAYS_AFTER_DELIVERY as PAYOUT_DAYS, UAE_SITE_URL,
 } from "./seller-config";
-import { RATES as INDIA_RATES } from "../landing/content/in";
 
 const host = (u: string) => u.replace(/^https?:\/\//, "");
 
@@ -28,13 +27,11 @@ export interface PublicPage {
   locale: "en_IN" | "en_AE";
 }
 
-const indiaRates = INDIA_RATES.map((r) => `${r.label} ${r.pct}%.`).join(" ");
-
 export const PUBLIC_PAGES: PublicPage[] = [
   {
-    key: "home", path: "/", name: "Home", priority: 1, lastModified: "2026-11-06", locale: "en_IN",
-    title: "Sell across India on NOTMADE | NOTMADE Seller",
-    description: `Sell on ${host(MAIN_SITE_URL)} from anywhere in India. No listing fee, ${indiaRates} Settlement within ${PAYOUT_DAYS} days.`,
+    key: "home", path: "/", name: "Home", priority: 1, lastModified: "2026-12-26", locale: "en_AE",
+    title: "Sell Across the UAE with Notmade | Sellers From Any Country",
+    description: `Start selling across the UAE on ${host(UAE_SITE_URL)} from anywhere in the world. Register with your own country's business papers and set your own prices.`,
   },
   {
     key: "uae", path: "/uae", name: "UAE seller page", priority: 1, lastModified: "2026-11-06", locale: "en_AE",
@@ -47,12 +44,12 @@ export const PUBLIC_PAGES: PublicPage[] = [
     description: "From sign-up to payout: sign up with an email code, add your business documents, sign the seller agreement, list products, accept orders and get paid.",
   },
   {
-    key: "fees-and-payouts", path: "/fees-and-payouts", name: "Fees and payouts", priority: 0.8, lastModified: "2026-11-06", locale: "en_IN",
+    key: "fees-and-payouts", path: "/fees-and-payouts", name: "Fees and payouts", priority: 0.8, lastModified: "2026-12-26", locale: "en_IN",
     title: "Seller fees, commission and payouts | NOTMADE",
     description: "What it costs to sell on NOTMADE in India and the UAE: commission on each delivered order, what is deducted from a settlement, and when payouts reach your bank.",
   },
   {
-    key: "faq", path: "/faq", name: "Seller FAQ", priority: 0.8, lastModified: "2026-11-06", locale: "en_IN",
+    key: "faq", path: "/faq", name: "Seller FAQ", priority: 0.8, lastModified: "2026-12-26", locale: "en_IN",
     title: "Seller FAQ: documents, fees, payouts, returns | NOTMADE",
     description: "Answers for new sellers: who can sell, documents for India and the UAE, commission, payout timing, returns, accepting orders, listing products and approval time.",
   },

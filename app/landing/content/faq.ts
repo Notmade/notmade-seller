@@ -2,6 +2,7 @@
 // the current seller agreements (in-v2, uae-local-v2). If a fact is not in one of those, leave the
 // question out rather than guess.
 
+import { OVERSEAS_COMMISSION_PCT, REGISTRATION_FEE } from "@/app/lib/open-terms";
 import { AED } from "@/app/lib/currency";
 import {
   COMMISSION_STATEMENT_INDIA, ENTITY_BY_COUNTRY, MAIN_SITE_URL, MIN_PRODUCTS, NOTICE_DAYS_INDIA, NOTICE_DAYS_UAE,
@@ -25,7 +26,7 @@ export const SELLER_FAQ: FaqGroup[] = [
     items: [
       {
         q: "Who can sell on NOTMADE?",
-        a: `Businesses based in India can sell on ${host(MAIN_SITE_URL)}, with or without GST registration. Businesses established in the UAE with a valid trade licence can sell on ${host(UAE_SITE_URL)}. You sign the seller agreement for the country your business is based in.`,
+        a: `Businesses and individual sellers from any country can register to sell across the UAE on ${host(UAE_SITE_URL)}. Businesses established in the UAE need a valid trade licence. Sellers on our India store, ${host(MAIN_SITE_URL)}, are based in India, with or without GST registration.`,
       },
       {
         q: "What can I sell?",
@@ -46,7 +47,11 @@ export const SELLER_FAQ: FaqGroup[] = [
     title: "Documents",
     items: [
       {
-        q: "What documents does an India-based seller need?",
+        q: "I am outside the UAE. What documents do I need to sell there?",
+        a: "The registration papers your country issues, such as a certificate of incorporation, business licence or tax registration, and a passport or national ID. If you sell as an individual, your ID is enough in most countries. You see the exact list for your country when you register.",
+      },
+      {
+        q: "What documents do I need to sell on the India store?",
         a: "If you are GST registered, your GSTIN and GST certificate. If you are not, your PAN card and the front of your Aadhaar. You also add your business address and a bank account in your business name for settlements.",
       },
       {
@@ -61,7 +66,11 @@ export const SELLER_FAQ: FaqGroup[] = [
     items: [
       {
         q: "What does it cost to sell on NOTMADE?",
-        a: `In India: ${COMMISSION_STATEMENT_INDIA} There is no listing fee and no monthly fee. The commission is on the selling price of each delivered order, and your exact rate is in your agreement before you sign. In the UAE, NOTMADE takes a commission on the ${AED} selling price of each delivered order. ${uaeRateSentence()}`,
+        a: `In India: ${COMMISSION_STATEMENT_INDIA} There is no listing fee and no monthly fee. The commission is on the selling price of each delivered order, and your exact rate is in your agreement before you sign. In the UAE, NOTMADE takes a commission on the ${AED} selling price of each delivered order. ${uaeRateSentence()} Sellers based outside the UAE pay ${OVERSEAS_COMMISSION_PCT}% on every category.`,
+      },
+      {
+        q: "Is there a registration fee?",
+        a: `Registering to sell in the UAE costs USD ${REGISTRATION_FEE.usd}, paid once. USD ${REGISTRATION_FEE.adsUsd} of it is spent on ads for your products. Our team contacts you to collect it, and you can finish registering without waiting. There is no registration fee on the India store.`,
       },
       {
         q: "What is deducted from my payout?",
@@ -69,7 +78,7 @@ export const SELLER_FAQ: FaqGroup[] = [
       },
       {
         q: "When do I get paid?",
-        a: `In India, within ${PAYOUT_DAYS} days of confirmed delivery, to the bank account on your profile. In the UAE, within ${PAYOUT_DAYS} days after the ${RETURN_WINDOW_DAYS}-day return window closes, by bank transfer to your UAE IBAN. You get a settlement statement for each payout.`,
+        a: `In India, within ${PAYOUT_DAYS} days of confirmed delivery, to the bank account on your profile. In the UAE, within ${PAYOUT_DAYS} days after the ${RETURN_WINDOW_DAYS}-day return window closes, by bank transfer to your UAE IBAN, or to your own bank account by SWIFT if you are based outside the UAE. You get a settlement statement for each payout.`,
       },
       {
         q: "Who sets the price?",
@@ -123,7 +132,7 @@ export const SELLER_FAQ: FaqGroup[] = [
     items: [
       {
         q: "Who is my contract with?",
-        a: `India-based sellers contract with ${ENTITY_BY_COUNTRY.IN.name} in India, under the laws of India. UAE-based sellers contract with ${ENTITY_BY_COUNTRY.AE.name}, under UAE law. You read and sign the agreement in your panel before your account is reviewed.`,
+        a: `Sellers on the India store contract with ${ENTITY_BY_COUNTRY.IN.name} in India, under the laws of India. Everyone who sells in the UAE contracts with ${ENTITY_BY_COUNTRY.AE.name}, under UAE law. You read and sign the agreement in your panel before your account is reviewed.`,
       },
       {
         q: "How do I stop selling?",

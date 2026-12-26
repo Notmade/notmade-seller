@@ -8,7 +8,7 @@ import { aadhaarValid, ibanValid, validateDetails, type DetailsInput } from "@/a
 const blank: DetailsInput = {
   legal_name: "Acme Studio", business_name: "Acme", contact_name: "A Person", phone: "", address_line: "Street 1", city: "Town",
   state: "", pincode: "", gst_registered: "", gstin: "", pan_number: "", aadhaar_number: "", emirate: "", trade_licence_number: "",
-  trn: "", uae_id_type: "", emirates_id_number: "", iban: "", default_fulfilment_mode: "",
+  trn: "", uae_id_type: "", emirates_id_number: "", iban: "", default_fulfilment_mode: "", business_country: "", business_type: "", registration_number: "", tax_number: "", id_document_type: "",
 };
 const india: DetailsInput = { ...blank, phone: "9876543210", state: "Delhi", pincode: "110001", gst_registered: "yes", gstin: "27ABCDE1234F1Z5" };
 const uae: DetailsInput = {
